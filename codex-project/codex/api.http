@@ -4,8 +4,12 @@
 #  Uso: clic en "Send Request" sobre cada bloque
 # ══════════════════════════════════════════
 
-@base = http://localhost:3000
+@base = http://127.0.0.1:3000
 @token = PEGAR_TOKEN_AQUI
+
+# Si usas la extensión REST Client, el token se puede capturar automáticamente
+# con el hook de respuesta incluido en el bloque de login.
+# Después de ejecutar /auth/login, comprueba que {{token}} esté definido.
 
 ### ── HEALTH ──────────────────────────────
 GET {{base}}/health
@@ -21,6 +25,8 @@ Content-Type: application/json
   "password": "Admin2026!"
 }
 
+> { "token": "{{response.body.data.token}}" }
+
 ### Login (autor)
 POST {{base}}/auth/login
 Content-Type: application/json
@@ -29,6 +35,8 @@ Content-Type: application/json
   "email": "carlos.mendoza@email.com",
   "password": "Autor2026!"
 }
+
+> { "token": "{{response.body.data.token}}" }
 
 ### Registro
 POST {{base}}/auth/register
@@ -47,6 +55,10 @@ Content-Type: application/json
 
 { "email": "carlos.mendoza@email.com" }
 
+### DEV_AUTH — usuarios locales
+# Solo si ejecutas el backend con DEV_AUTH=true
+GET {{base}}/dev-auth/users
+
 ### ── USUARIO ──────────────────────────────
 
 ### Mi perfil
@@ -63,6 +75,16 @@ Content-Type: application/json
   "bio": "Escritor mexicano apasionado por la ciencia ficción.",
   "country": "México"
 }
+
+### Logout
+POST {{base}}/auth/logout
+Authorization: Bearer {{token}}
+
+### Refresh token
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refresh_token": "REPLACE_WITH_REFRESH_TOKEN" }
 
 ### Mis notificaciones
 GET {{base}}/users/me/notifications
@@ -100,6 +122,13 @@ Authorization: Bearer {{token}}
 ### Publicar libro
 POST {{base}}/books/10000000-0000-0000-0000-000000000001/publish
 Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "oath_signed": true,
+  "oath_timestamp": "2026-06-01T12:00:00.000Z",
+  "plag_result": "clean"
+}
 
 ### Ver secciones de un libro
 GET {{base}}/books/10000000-0000-0000-0000-000000000001/sections
@@ -190,6 +219,14 @@ Content-Type: application/json
 
 ### KPIs del dashboard
 GET {{base}}/admin/kpis
+Authorization: Bearer {{token}}
+
+### Actividad administrativa
+GET {{base}}/admin/activity?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Todos los libros (admin)
+GET {{base}}/admin/books?page=1&limit=20
 Authorization: Bearer {{token}}
 
 ### Todos los usuarios
