@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "humao.rest-client",
+    "adpyke.codesnap",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "ritwickdey.LiveServer"
+  ]
+}
