@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEX — Diagrama de Base de Datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #07090d;
+  --surf:   #0d1117;
+  --surf2:  #141920;
+  --bdr:    rgba(255,255,255,0.07);
+  --gold:   #c9a84c;
+  --gold2:  rgba(201,168,76,0.12);
+  --cyan:   #4ecdc4;
+  --cyan2:  rgba(78,205,196,0.1);
+  --red:    #e05252;
+  --red2:   rgba(224,82,82,0.1);
+  --green:  #52c07a;
+  --green2: rgba(82,192,122,0.1);
+  --blue:   #5b8dee;
+  --blue2:  rgba(91,141,238,0.1);
+  --amber:  #e09a3a;
+  --amber2: rgba(224,154,58,0.1);
+  --purple: #a87ecf;
+  --purple2:rgba(168,126,207,0.1);
+  --text:   #ddd8cc;
+  --text2:  #7a7670;
+  --text3:  #3a3630;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'DM Mono', monospace;
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  position: fixed; top:0; left:0; right:0; height:52px;
+  background: var(--surf); border-bottom:1px solid var(--bdr);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px; z-index:100;
+}
+.h-brand { display:flex; align-items:center; gap:10px; }
+.h-hex {
+  width:28px; height:28px; background:var(--gold);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex; align-items:center; justify-content:center;
+}
+.h-hex span { font-family:'Syne',sans-serif; font-size:12px; font-weight:800; color:#07090d; }
+.h-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; letter-spacing:3px; color:var(--text); }
+.h-sub { font-size:9px; letter-spacing:2px; color:var(--gold); text-transform:uppercase; }
+
+.h-controls { display:flex; gap:8px; align-items:center; }
+.ctrl-btn {
+  padding:6px 12px; border:1px solid var(--bdr); border-radius:2px;
+  background:transparent; color:var(--text2); cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px;
+  text-transform:uppercase; transition:all 0.2s;
+}
+.ctrl-btn:hover { border-color:var(--gold); color:var(--gold); }
+.ctrl-btn.active { background:var(--gold); color:#07090d; border-color:var(--gold); font-weight:700; }
+
+.zoom-val { font-size:11px; color:var(--text2); min-width:40px; text-align:center; }
+
+/* Legend */
+.h-legend { display:flex; gap:12px; align-items:center; }
+.leg { display:flex; align-items:center; gap:5px; font-size:9px; letter-spacing:1px; color:var(--text2); }
+.leg-dot { width:8px; height:8px; border-radius:2px; }
+
+/* ── CANVAS AREA ── */
+#canvas-wrap {
+  position:fixed; top:52px; left:0; right:0; bottom:0;
+  overflow:hidden; cursor:grab;
+}
+#canvas-wrap:active { cursor:grabbing; }
+
+#diagram {
+  position:absolute; top:0; left:0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* SVG connections */
+#svg-layer {
+  position:absolute; top:0; left:0;
+  pointer-events:none;
+  width:2400px; height:2000px;
+}
+
+/* ── TABLE NODES ── */
+.db-table {
+  position:absolute;
+  background:var(--surf);
+  border:1px solid var(--bdr);
+  border-radius:5px;
+  min-width:220px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  transition: box-shadow 0.2s, border-color 0.2s;
+  cursor:default;
+  user-select:none;
+}
+.db-table:hover { box-shadow:0 8px 40px rgba(0,0,0,0.6); }
+
+.db-table.highlighted { border-color:var(--gold); z-index:10; }
+.db-table.dimmed { opacity:0.25; }
+
+.t-header {
+  padding:12px 14px;
+  border-bottom:1px solid var(--bdr);
+  border-radius:5px 5px 0 0;
+  display:flex; align-items:center; gap:10px;
+}
+.t-icon { font-size:14px; }
+.t-name { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--text); }
+.t-badge {
+  margin-left:auto; font-size:8px; letter-spacing:1.5px; text-transform:uppercase;
+  padding:2px 7px; border-radius:2px; font-weight:600;
+}
+
+.t-fields { padding:8px 0; }
+
+.t-field {
+  display:flex; align-items:center; gap:8px;
+  padding:5px 14px; transition:background 0.15s; font-size:11px;
+}
+.t-field:hover { background:rgba(255,255,255,0.03); }
+
+.f-key { font-size:9px; min-width:14px; text-align:center; }
+.f-name { color:var(--text); flex:1; }
+.f-name.pk { color:var(--gold); font-weight:500; }
+.f-name.fk { color:var(--cyan); }
+.f-type { color:var(--text3); font-size:9px; letter-spacing:0.5px; }
+.f-null { font-size:8px; color:var(--text3); }
+
+.t-footer {
+  padding:6px 14px;
+  border-top:1px solid var(--bdr);
+  font-size:9px; color:var(--text3); letter-spacing:1px;
+  display:flex; justify-content:space-between;
+}
+
+/* ── TOOLTIP ── */
+#tooltip {
+  position:fixed; pointer-events:none;
+  background:var(--surf2); border:1px solid var(--bdr);
+  border-left:3px solid var(--gold);
+  padding:10px 14px; border-radius:3px;
+  font-size:11px; color:var(--text); z-index:500;
+  display:none; max-width:260px; line-height:1.7;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ── MINIMAP ── */
+#minimap {
+  position:fixed; bottom:20px; right:20px;
+  width:160px; height:120px;
+  background:rgba(13,17,23,0.9); border:1px solid var(--bdr);
+  border-radius:4px; overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+#minimap-viewport {
+  position:absolute; border:1px solid var(--gold);
+  background:rgba(201,168,76,0.06); transition:all 0.1s;
+}
+.minimap-table {
+  position:absolute; background:rgba(255,255,255,0.06);
+  border-radius:1px;
+}
+
+/* ── INFO PANEL ── */
+#infoPanel {
+  position:fixed; top:68px; right:16px;
+  width:240px; background:var(--surf2); border:1px solid var(--bdr);
+  border-radius:4px; padding:16px; display:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  z-index:200;
+}
+.ip-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--text); margin-bottom:10px; }
+.ip-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:10px; }
+.ip-key { color:var(--text2); }
+.ip-val { color:var(--text); font-weight:500; }
+.ip-close { position:absolute; top:10px; right:10px; cursor:pointer; color:var(--text2); font-size:14px; }
+.ip-close:hover { color:var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-brand">
+    <div class="h-hex"><span>C</span></div>
+    <div>
+      <div class="h-title">CODEX</div>
+      <div class="h-sub">Diagrama Entidad–Relación</div>
+    </div>
+  </div>
+
+  <div class="h-controls">
+    <button class="ctrl-btn" onclick="zoom(-0.15)">−</button>
+    <span class="zoom-val" id="zoomVal">100%</span>
+    <button class="ctrl-btn" onclick="zoom(0.15)">＋</button>
+    <button class="ctrl-btn" onclick="resetView()">↺ Reset</button>
+    <button class="ctrl-btn active" id="btnLines" onclick="toggleLines()">Relaciones</button>
+    <button class="ctrl-btn" id="btnFit" onclick="fitAll()">Ajustar</button>
+  </div>
+
+  <div class="h-legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--gold)"></div>PK</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--cyan)"></div>FK</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>NOT NULL</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--text3)"></div>NULLABLE</div>
+  </div>
+</header>
+
+<div id="canvas-wrap">
+  <div id="diagram">
+    <svg id="svg-layer" id="svg-layer"></svg>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+<div id="minimap"><div id="minimap-viewport"></div></div>
+
+<div id="infoPanel">
+  <span class="ip-close" onclick="document.getElementById('infoPanel').style.display='none'">×</span>
+  <div class="ip-title" id="ipTitle">—</div>
+  <div id="ipRows"></div>
+</div>
+
+<script>
+// ─── TABLE DEFINITIONS ───
+const TABLES = [
+  {
+    id:'users', name:'users', icon:'◉', color:'var(--gold)', badge:'CORE', badgeBg:'var(--gold2)',
+    x:100, y:80, desc:'Usuarios registrados en la plataforma',
+    fields:[
+      {name:'id',           type:'UUID',        pk:true,  nn:true},
+      {name:'email',        type:'TEXT UNIQUE',           nn:true},
+      {name:'password_hash',type:'TEXT',                  nn:false},
+      {name:'full_name',    type:'TEXT',                  nn:true},
+      {name:'pen_name',     type:'TEXT',                  nn:false},
+      {name:'role',         type:'user_role',             nn:true},
+      {name:'status',       type:'user_status',           nn:true},
+      {name:'plan',         type:'plan_type',             nn:true},
+      {name:'country',      type:'TEXT',                  nn:false},
+      {name:'email_verified',type:'BOOLEAN',              nn:true},
+      {name:'two_fa_enabled',type:'BOOLEAN',              nn:true},
+      {name:'last_login_at',type:'TIMESTAMPTZ',           nn:false},
+      {name:'created_at',   type:'TIMESTAMPTZ',           nn:true},
+    ]
+  },
+  {
+    id:'oauth_accounts', name:'oauth_accounts', icon:'⊕', color:'var(--blue)', badge:'AUTH', badgeBg:'var(--blue2)',
+    x:420, y:60, desc:'Cuentas OAuth (Google, Facebook, Apple)',
+    fields:[
+      {name:'id',         type:'UUID',    pk:true, nn:true},
+      {name:'user_id',    type:'UUID',    fk:'users',  nn:true},
+      {name:'provider',   type:'TEXT',    nn:true},
+      {name:'provider_id',type:'TEXT',    nn:true},
+      {name:'email',      type:'TEXT',    nn:false},
+      {name:'created_at', type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'sessions', name:'sessions', icon:'◈', color:'var(--blue)', badge:'AUTH', badgeBg:'var(--blue2)',
+    x:420, y:260, desc:'Sesiones activas por usuario',
+    fields:[
+      {name:'id',         type:'UUID',    pk:true, nn:true},
+      {name:'user_id',    type:'UUID',    fk:'users', nn:true},
+      {name:'token_hash', type:'TEXT',    nn:true},
+      {name:'device',     type:'TEXT',    nn:false},
+      {name:'ip_address', type:'INET',    nn:false},
+      {name:'expires_at', type:'TIMESTAMPTZ', nn:true},
+      {name:'created_at', type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'subscriptions', name:'subscriptions', icon:'◈', color:'var(--green)', badge:'BILLING', badgeBg:'var(--green2)',
+    x:100, y:440, desc:'Suscripciones activas e históricas',
+    fields:[
+      {name:'id',                    type:'UUID',       pk:true, nn:true},
+      {name:'user_id',               type:'UUID',       fk:'users', nn:true},
+      {name:'plan',                  type:'plan_type',  nn:true},
+      {name:'status',                type:'sub_status', nn:true},
+      {name:'price_mxn',             type:'NUMERIC',    nn:true},
+      {name:'billing_cycle',         type:'TEXT',       nn:true},
+      {name:'current_period_end',    type:'TIMESTAMPTZ',nn:true},
+      {name:'cancel_at_period_end',  type:'BOOLEAN',    nn:true},
+      {name:'stripe_sub_id',         type:'TEXT',       nn:false},
+      {name:'created_at',            type:'TIMESTAMPTZ',nn:true},
+    ]
+  },
+  {
+    id:'payments', name:'payments', icon:'$', color:'var(--green)', badge:'BILLING', badgeBg:'var(--green2)',
+    x:420, y:440, desc:'Transacciones y pagos',
+    fields:[
+      {name:'id',             type:'UUID',           pk:true, nn:true},
+      {name:'user_id',        type:'UUID',           fk:'users', nn:true},
+      {name:'subscription_id',type:'UUID',           fk:'subscriptions', nn:false},
+      {name:'amount_mxn',     type:'NUMERIC',        nn:true},
+      {name:'method',         type:'payment_method', nn:true},
+      {name:'status',         type:'payment_status', nn:true},
+      {name:'refunded_at',    type:'TIMESTAMPTZ',    nn:false},
+      {name:'refund_amount',  type:'NUMERIC',        nn:false},
+      {name:'created_at',     type:'TIMESTAMPTZ',    nn:true},
+    ]
+  },
+  {
+    id:'books', name:'books', icon:'📚', color:'var(--amber)', badge:'CONTENT', badgeBg:'var(--amber2)',
+    x:800, y:80, desc:'Libros creados por los autores',
+    fields:[
+      {name:'id',           type:'UUID',        pk:true, nn:true},
+      {name:'user_id',      type:'UUID',        fk:'users', nn:true},
+      {name:'title',        type:'TEXT',        nn:true},
+      {name:'subtitle',     type:'TEXT',        nn:false},
+      {name:'synopsis',     type:'TEXT',        nn:false},
+      {name:'keywords',     type:'TEXT[]',      nn:false},
+      {name:'genre',        type:'book_genre',  nn:true},
+      {name:'status',       type:'book_status', nn:true},
+      {name:'page_format',  type:'page_format', nn:true},
+      {name:'cover_style',  type:'cover_style', nn:true},
+      {name:'word_count',   type:'INTEGER',     nn:false},
+      {name:'page_count',   type:'INTEGER',     nn:false},
+      {name:'download_count',type:'INTEGER',    nn:true},
+      {name:'pdf_url',      type:'TEXT',        nn:false},
+      {name:'published_at', type:'TIMESTAMPTZ', nn:false},
+      {name:'created_at',   type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'book_sections', name:'book_sections', icon:'☰', color:'var(--amber)', badge:'CONTENT', badgeBg:'var(--amber2)',
+    x:1100, y:80, desc:'Secciones y capítulos de cada libro',
+    fields:[
+      {name:'id',         type:'UUID',        pk:true, nn:true},
+      {name:'book_id',    type:'UUID',        fk:'books', nn:true},
+      {name:'position',   type:'SMALLINT',    nn:true},
+      {name:'type',       type:'TEXT',        nn:true},
+      {name:'title',      type:'TEXT',        nn:true},
+      {name:'content',    type:'TEXT',        nn:true},
+      {name:'word_count', type:'INTEGER',     nn:true},
+      {name:'ai_improved',type:'BOOLEAN',     nn:true},
+      {name:'created_at', type:'TIMESTAMPTZ', nn:true},
+      {name:'updated_at', type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'book_files', name:'book_files', icon:'📎', color:'var(--amber)', badge:'CONTENT', badgeBg:'var(--amber2)',
+    x:1100, y:360, desc:'Archivos adjuntos al libro',
+    fields:[
+      {name:'id',           type:'UUID',        pk:true, nn:true},
+      {name:'book_id',      type:'UUID',        fk:'books', nn:true},
+      {name:'section_id',   type:'UUID',        fk:'book_sections', nn:false},
+      {name:'name',         type:'TEXT',        nn:true},
+      {name:'file_type',    type:'TEXT',        nn:true},
+      {name:'mime_type',    type:'TEXT',        nn:true},
+      {name:'size_bytes',   type:'BIGINT',      nn:true},
+      {name:'storage_path', type:'TEXT',        nn:true},
+      {name:'created_at',   type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'copyright_registrations', name:'copyright_registrations', icon:'©', color:'var(--red)', badge:'LEGAL', badgeBg:'var(--red2)',
+    x:800, y:440, desc:'Certificados de derechos de autor',
+    fields:[
+      {name:'id',          type:'UUID',         pk:true, nn:true},
+      {name:'book_id',     type:'UUID UNIQUE',  fk:'books', nn:true},
+      {name:'user_id',     type:'UUID',         fk:'users', nn:true},
+      {name:'reg_code',    type:'TEXT UNIQUE',  nn:true},
+      {name:'license',     type:'license_type', nn:true},
+      {name:'isbn',        type:'TEXT',         nn:false},
+      {name:'sha256_hash', type:'TEXT',         nn:true},
+      {name:'fingerprint', type:'TEXT',         nn:true},
+      {name:'cert_pdf_url',type:'TEXT',         nn:false},
+      {name:'status',      type:'cert_status',  nn:true},
+      {name:'issued_at',   type:'TIMESTAMPTZ',  nn:true},
+    ]
+  },
+  {
+    id:'copyright_disputes', name:'copyright_disputes', icon:'⚠', color:'var(--red)', badge:'LEGAL', badgeBg:'var(--red2)',
+    x:1100, y:600, desc:'Disputas de derechos de autor',
+    fields:[
+      {name:'id',             type:'UUID', pk:true, nn:true},
+      {name:'reg_id',         type:'UUID', fk:'copyright_registrations', nn:true},
+      {name:'claimant_name',  type:'TEXT', nn:true},
+      {name:'claimant_email', type:'TEXT', nn:true},
+      {name:'description',    type:'TEXT', nn:true},
+      {name:'status',         type:'TEXT', nn:true},
+      {name:'resolved_by',    type:'UUID', fk:'users', nn:false},
+      {name:'created_at',     type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'ai_usage', name:'ai_usage', icon:'✦', color:'var(--cyan)', badge:'AI', badgeBg:'var(--cyan2)',
+    x:100, y:700, desc:'Historial de uso de IA por usuario',
+    fields:[
+      {name:'id',               type:'UUID',      pk:true, nn:true},
+      {name:'user_id',          type:'UUID',      fk:'users', nn:true},
+      {name:'book_id',          type:'UUID',      fk:'books', nn:false},
+      {name:'section_id',       type:'UUID',      fk:'book_sections', nn:false},
+      {name:'action',           type:'ai_action', nn:true},
+      {name:'prompt_tokens',    type:'INTEGER',   nn:true},
+      {name:'completion_tokens',type:'INTEGER',   nn:true},
+      {name:'total_tokens',     type:'INTEGER',   nn:true},
+      {name:'model',            type:'TEXT',      nn:true},
+      {name:'success',          type:'BOOLEAN',   nn:true},
+      {name:'created_at',       type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'ai_quotas', name:'ai_quotas', icon:'◑', color:'var(--cyan)', badge:'AI', badgeBg:'var(--cyan2)',
+    x:420, y:700, desc:'Cuota diaria de tokens de IA',
+    fields:[
+      {name:'id',          type:'UUID',    pk:true, nn:true},
+      {name:'user_id',     type:'UUID',   fk:'users', nn:true},
+      {name:'date',        type:'DATE',   nn:true},
+      {name:'tokens_used', type:'INTEGER',nn:true},
+      {name:'limit_tokens',type:'INTEGER',nn:true},
+    ]
+  },
+  {
+    id:'notifications', name:'notifications', icon:'🔔', color:'var(--purple)', badge:'UX', badgeBg:'var(--purple2)',
+    x:700, y:700, desc:'Notificaciones por usuario',
+    fields:[
+      {name:'id',         type:'UUID',        pk:true, nn:true},
+      {name:'user_id',    type:'UUID',        fk:'users', nn:true},
+      {name:'type',       type:'TEXT',        nn:true},
+      {name:'title',      type:'TEXT',        nn:true},
+      {name:'body',       type:'TEXT',        nn:true},
+      {name:'read',       type:'BOOLEAN',     nn:true},
+      {name:'read_at',    type:'TIMESTAMPTZ', nn:false},
+      {name:'created_at', type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+  {
+    id:'activity_log', name:'activity_log', icon:'◎', color:'var(--text2)', badge:'AUDIT', badgeBg:'rgba(255,255,255,0.05)',
+    x:1000, y:700, desc:'Log de auditoría de la plataforma',
+    fields:[
+      {name:'id',          type:'BIGSERIAL',  pk:true, nn:true},
+      {name:'event',       type:'event_type', nn:true},
+      {name:'user_id',     type:'UUID',       fk:'users', nn:false},
+      {name:'target_id',   type:'UUID',       nn:false},
+      {name:'target_type', type:'TEXT',       nn:false},
+      {name:'actor_id',    type:'UUID',       fk:'users', nn:false},
+      {name:'description', type:'TEXT',       nn:true},
+      {name:'ip_address',  type:'INET',       nn:false},
+      {name:'metadata',    type:'JSONB',      nn:false},
+      {name:'created_at',  type:'TIMESTAMPTZ',nn:true},
+    ]
+  },
+  {
+    id:'system_config', name:'system_config', icon:'⚙', color:'var(--text2)', badge:'SYSTEM', badgeBg:'rgba(255,255,255,0.05)',
+    x:1300, y:700, desc:'Configuración global del sistema',
+    fields:[
+      {name:'key',        type:'TEXT',        pk:true, nn:true},
+      {name:'value',      type:'JSONB',       nn:true},
+      {name:'description',type:'TEXT',        nn:false},
+      {name:'updated_by', type:'UUID',        fk:'users', nn:false},
+      {name:'updated_at', type:'TIMESTAMPTZ', nn:true},
+    ]
+  },
+];
+
+// ─── RELATIONS ───
+const RELATIONS = [
+  { from:'oauth_accounts',  to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'sessions',        to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'subscriptions',   to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'payments',        to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'payments',        to:'subscriptions',          fromField:'subscription_id', type:'N:1' },
+  { from:'books',           to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'book_sections',   to:'books',                  fromField:'book_id',     type:'N:1' },
+  { from:'book_files',      to:'books',                  fromField:'book_id',     type:'N:1' },
+  { from:'book_files',      to:'book_sections',          fromField:'section_id',  type:'N:1' },
+  { from:'copyright_registrations', to:'books',          fromField:'book_id',     type:'1:1' },
+  { from:'copyright_registrations', to:'users',          fromField:'user_id',     type:'N:1' },
+  { from:'copyright_disputes',      to:'copyright_registrations', fromField:'reg_id', type:'N:1' },
+  { from:'copyright_disputes',      to:'users',          fromField:'resolved_by', type:'N:1' },
+  { from:'ai_usage',        to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'ai_usage',        to:'books',                  fromField:'book_id',     type:'N:1' },
+  { from:'ai_usage',        to:'book_sections',          fromField:'section_id',  type:'N:1' },
+  { from:'ai_quotas',       to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'notifications',   to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'activity_log',    to:'users',                  fromField:'user_id',     type:'N:1' },
+  { from:'system_config',   to:'users',                  fromField:'updated_by',  type:'N:1' },
+];
+
+// ─── RENDER ───
+const diagram = document.getElementById('diagram');
+const svg     = document.getElementById('svg-layer');
+
+const tableEls = {};
+const ROW_H = 28;
+const HEAD_H = 44;
+const FOOT_H = 28;
+
+function tableHeight(t) { return HEAD_H + t.fields.length * ROW_H + FOOT_H; }
+function tableWidth()   { return 230; }
+
+function renderTables() {
+  TABLES.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'db-table';
+    el.id = 'tbl-' + t.id;
+    el.style.left = t.x + 'px';
+    el.style.top  = t.y + 'px';
+    el.style.width = tableWidth() + 'px';
+    el.style.borderTopColor = t.color;
+    el.style.borderTopWidth = '2px';
+
+    const fieldRows = t.fields.map(f => `
+      <div class="t-field" title="${f.name}: ${f.type}${f.nn?' NOT NULL':' NULL'}">
+        <span class="f-key">${f.pk ? '🔑' : f.fk ? '🔗' : ''}</span>
+        <span class="f-name ${f.pk?'pk':f.fk?'fk':''}">${f.name}</span>
+        <span class="f-type">${f.type.split(' ')[0].substring(0,12)}</span>
+        <span class="f-null">${f.nn?'':'?'}</span>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="t-header" style="background:${t.badgeBg};">
+        <span class="t-icon">${t.icon}</span>
+        <span class="t-name">${t.name}</span>
+        <span class="t-badge" style="background:${t.badgeBg};color:${t.color};">${t.badge}</span>
+      </div>
+      <div class="t-fields">${fieldRows}</div>
+      <div class="t-footer">
+        <span>${t.fields.length} campos</span>
+        <span style="color:${t.color};">${t.fields.filter(f=>f.fk).length} FK</span>
+      </div>`;
+
+    el.addEventListener('click', () => showInfo(t));
+    el.addEventListener('mouseenter', () => highlightRelated(t.id));
+    el.addEventListener('mouseleave', resetHighlight);
+
+    // Drag
+    let dragging = false, ox = 0, oy = 0;
+    el.addEventListener('mousedown', e => {
+      dragging = true; ox = e.clientX - el.offsetLeft; oy = e.clientY - el.offsetTop;
+      el.style.zIndex = 50;
+      e.stopPropagation();
+    });
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      el.style.left = (e.clientX - ox) + 'px';
+      el.style.top  = (e.clientY - oy) + 'px';
+      drawLines();
+      updateMinimap();
+    });
+    document.addEventListener('mouseup', () => { dragging = false; el.style.zIndex = ''; });
+
+    diagram.appendChild(el);
+    tableEls[t.id] = el;
+  });
+}
+
+function getCenter(el) {
+  return {
+    x: parseFloat(el.style.left) + tableWidth() / 2,
+    y: parseFloat(el.style.top)  + tableHeight(TABLES.find(t => t.id === el.id.replace('tbl-',''))) / 2
+  };
+}
+
+function getEdge(el, tbl, targetEl) {
+  const tx = parseFloat(el.style.left),   ty = parseFloat(el.style.top);
+  const ox = parseFloat(targetEl.style.left), oy2 = parseFloat(targetEl.style.top);
+  const th = tableHeight(tbl);
+  const cx = tx + tableWidth()/2, cy = ty + th/2;
+  const ocx = ox + tableWidth()/2;
+
+  if (cx < ocx) return { x: tx + tableWidth(), y: ty + HEAD_H + 12 };
+  return { x: tx, y: ty + HEAD_H + 12 };
+}
+
+let showLines = true;
+
+function drawLines() {
+  if (!showLines) { svg.innerHTML = ''; return; }
+  const defs = `<defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="rgba(201,168,76,0.5)"/>
+    </marker>
+    <marker id="arrow-cyan" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="rgba(78,205,196,0.6)"/>
+    </marker>
+  </defs>`;
+
+  const lines = RELATIONS.map(r => {
+    const fromEl = tableEls[r.from], toEl = tableEls[r.to];
+    if (!fromEl || !toEl) return '';
+    const a = getEdge(fromEl, TABLES.find(t=>t.id===r.from), toEl);
+    const b = getEdge(toEl, TABLES.find(t=>t.id===r.to), fromEl);
+    const is11 = r.type === '1:1';
+    const color = is11 ? 'rgba(78,205,196,0.5)' : 'rgba(201,168,76,0.35)';
+    const marker = is11 ? 'arrow-cyan' : 'arrow';
+    const cx1 = a.x + (b.x - a.x) * 0.5;
+    const cy1 = a.y;
+    const cx2 = a.x + (b.x - a.x) * 0.5;
+    const cy2 = b.y;
+
+    return `<path class="rel-line" data-from="${r.from}" data-to="${r.to}"
+      d="M ${a.x} ${a.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}"
+      stroke="${color}" stroke-width="${is11?1.5:1}" fill="none"
+      stroke-dasharray="${is11?'':'4 3'}"
+      marker-end="url(#${marker})" opacity="0.8"/>`;
+  }).join('');
+
+  svg.innerHTML = defs + lines;
+}
+
+// ─── HIGHLIGHT ───
+function highlightRelated(tableId) {
+  const related = new Set([tableId]);
+  RELATIONS.forEach(r => {
+    if (r.from === tableId) related.add(r.to);
+    if (r.to   === tableId) related.add(r.from);
+  });
+  Object.entries(tableEls).forEach(([id, el]) => {
+    el.classList.toggle('highlighted', id === tableId);
+    el.classList.toggle('dimmed', !related.has(id));
+  });
+  svg.querySelectorAll('.rel-line').forEach(line => {
+    const f = line.dataset.from, t = line.dataset.to;
+    const active = f === tableId || t === tableId;
+    line.style.opacity = active ? '1' : '0.1';
+    line.style.strokeWidth = active ? '2' : '1';
+  });
+}
+
+function resetHighlight() {
+  Object.values(tableEls).forEach(el => { el.classList.remove('highlighted','dimmed'); });
+  svg.querySelectorAll('.rel-line').forEach(l => { l.style.opacity='0.8'; l.style.strokeWidth=''; });
+}
+
+// ─── INFO PANEL ───
+function showInfo(t) {
+  const panel = document.getElementById('infoPanel');
+  document.getElementById('ipTitle').textContent = t.name;
+  document.getElementById('ipRows').innerHTML = `
+    <div class="ip-row"><span class="ip-key">Módulo</span><span class="ip-val" style="color:${t.color}">${t.badge}</span></div>
+    <div class="ip-row"><span class="ip-key">Campos</span><span class="ip-val">${t.fields.length}</span></div>
+    <div class="ip-row"><span class="ip-key">Foreign Keys</span><span class="ip-val">${t.fields.filter(f=>f.fk).length}</span></div>
+    <div class="ip-row"><span class="ip-key">Relaciones</span><span class="ip-val">${RELATIONS.filter(r=>r.from===t.id||r.to===t.id).length}</span></div>
+    <div class="ip-row" style="border:none;margin-top:6px;"><span class="ip-key" style="color:var(--text2);font-style:italic;">${t.desc}</span></div>`;
+  panel.style.display = 'block';
+}
+
+// ─── ZOOM & PAN ───
+let scale = 1, panX = 40, panY = 20;
+let isPanning = false, startX = 0, startY = 0;
+
+function applyTransform() {
+  diagram.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
+  document.getElementById('zoomVal').textContent = Math.round(scale*100) + '%';
+  updateMinimap();
+}
+
+function zoom(delta) {
+  scale = Math.min(2, Math.max(0.3, scale + delta));
+  applyTransform();
+}
+
+const wrap = document.getElementById('canvas-wrap');
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom(e.deltaY > 0 ? -0.08 : 0.08);
+}, { passive: false });
+
+wrap.addEventListener('mousedown', e => {
+  if (e.target === wrap || e.target === diagram || e.target === svg) {
+    isPanning = true; startX = e.clientX - panX; startY = e.clientY - panY;
+  }
+});
+document.addEventListener('mousemove', e => {
+  if (!isPanning) return;
+  panX = e.clientX - startX; panY = e.clientY - startY;
+  applyTransform();
+});
+document.addEventListener('mouseup', () => isPanning = false);
+
+function resetView() { scale = 1; panX = 40; panY = 20; applyTransform(); }
+
+function fitAll() {
+  const maxX = Math.max(...TABLES.map(t => t.x + tableWidth()));
+  const maxY = Math.max(...TABLES.map(t => t.y + tableHeight(t)));
+  const ww = wrap.offsetWidth, wh = wrap.offsetHeight - 52;
+  scale = Math.min(0.95, Math.min(ww/maxX, wh/maxY) * 0.9);
+  panX = 20; panY = 20;
+  applyTransform();
+}
+
+function toggleLines() {
+  showLines = !showLines;
+  document.getElementById('btnLines').classList.toggle('active', showLines);
+  drawLines();
+}
+
+// ─── MINIMAP ───
+function updateMinimap() {
+  const mm = document.getElementById('minimap');
+  const mmW = mm.offsetWidth, mmH = mm.offsetHeight;
+  const diagramW = 1600, diagramH = 1000;
+  const scaleX = mmW / diagramW, scaleY = mmH / diagramH;
+
+  // Viewport indicator
+  const vp = document.getElementById('minimap-viewport');
+  const vpW = (wrap.offsetWidth / scale) * scaleX;
+  const vpH = (wrap.offsetHeight / scale) * scaleY;
+  const vpX = (-panX / scale) * scaleX;
+  const vpY = (-panY / scale) * scaleY;
+  vp.style.left   = Math.max(0, vpX) + 'px';
+  vp.style.top    = Math.max(0, vpY) + 'px';
+  vp.style.width  = Math.min(mmW, vpW) + 'px';
+  vp.style.height = Math.min(mmH, vpH) + 'px';
+
+  // Table dots
+  mm.querySelectorAll('.minimap-table').forEach(e=>e.remove());
+  TABLES.forEach(t => {
+    const dot = document.createElement('div');
+    dot.className = 'minimap-table';
+    dot.style.left   = (t.x * scaleX) + 'px';
+    dot.style.top    = (t.y * scaleY) + 'px';
+    dot.style.width  = (tableWidth() * scaleX) + 'px';
+    dot.style.height = (tableHeight(t) * scaleY) + 'px';
+    dot.style.background = t.color.replace(')', ',0.3)').replace('var','rgba').replace('(--','(') || 'rgba(201,168,76,0.2)';
+    mm.appendChild(dot);
+  });
+}
+
+// ─── BOOT ───
+renderTables();
+drawLines();
+applyTransform();
+updateMinimap();
+setTimeout(fitAll, 100);
+</script>
+</body>
+</html>

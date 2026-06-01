@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEX Logo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #020b14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,200,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .logo-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    animation: fadeIn 1.2s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo-box {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Rotating outer ring */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 200, 255, 0.25);
+  }
+  .ring-1 {
+    width: 300px; height: 300px;
+    border-top-color: #00c8ff;
+    border-right-color: #00c8ff;
+    animation: spin 8s linear infinite;
+  }
+  .ring-2 {
+    width: 260px; height: 260px;
+    border-bottom-color: #0066ff;
+    border-left-color: #0066ff;
+    animation: spin 12s linear infinite reverse;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Hexagon container */
+  .hex-container {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hex {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    background: linear-gradient(135deg, #001a2e 0%, #002d4a 50%, #001a2e 100%);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 0 40px rgba(0, 200, 255, 0.15),
+      inset 0 0 30px rgba(0, 100, 200, 0.1);
+  }
+
+  .hex::before {
+    content: '';
+    position: absolute;
+    width: 168px;
+    height: 168px;
+    background: linear-gradient(135deg, #00c8ff, #0066ff, #00c8ff);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    z-index: -1;
+    opacity: 0.5;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* The C icon inside hex */
+  .icon-c {
+    font-family: 'Orbitron', monospace;
+    font-size: 72px;
+    font-weight: 900;
+    color: transparent;
+    background: linear-gradient(180deg, #ffffff 0%, #00c8ff 60%, #0066ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    letter-spacing: -4px;
+    text-shadow: none;
+    filter: drop-shadow(0 0 12px rgba(0, 200, 255, 0.8));
+    animation: textGlow 3s ease-in-out infinite;
+  }
+
+  @keyframes textGlow {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(0,200,255,0.6)); }
+    50% { filter: drop-shadow(0 0 20px rgba(0,200,255,1)); }
+  }
+
+  /* Corner accents */
+  .corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+  }
+  .corner-tl { top: 0; left: 0; border-top: 2px solid #00c8ff; border-left: 2px solid #00c8ff; }
+  .corner-tr { top: 0; right: 0; border-top: 2px solid #00c8ff; border-right: 2px solid #00c8ff; }
+  .corner-bl { bottom: 0; left: 0; border-bottom: 2px solid #00c8ff; border-left: 2px solid #00c8ff; }
+  .corner-br { bottom: 0; right: 0; border-bottom: 2px solid #00c8ff; border-right: 2px solid #00c8ff; }
+
+  /* Scan line animation */
+  .scan-line {
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,200,255,0.6), transparent);
+    animation: scan 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    0% { top: 0; opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  /* Wordmark */
+  .wordmark {
+    position: relative;
+    text-align: center;
+  }
+
+  .title {
+    font-family: 'Orbitron', monospace;
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: 14px;
+    color: transparent;
+    background: linear-gradient(90deg, #00c8ff 0%, #ffffff 40%, #ffffff 60%, #0066ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 16px rgba(0,200,255,0.5));
+    animation: titleGlow 3s ease-in-out infinite;
+  }
+
+  @keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(0,200,255,0.4)); }
+    50% { filter: drop-shadow(0 0 24px rgba(0,200,255,0.9)); }
+  }
+
+  .tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: rgba(0, 200, 255, 0.6);
+    text-transform: uppercase;
+    margin-top: 8px;
+    animation: blink 4s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0.2; }
+  }
+
+  /* Decorative data lines */
+  .data-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0.4;
+    margin-top: 12px;
+  }
+  .data-line {
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #00c8ff;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* Floating particles */
+  .particle {
+    position: fixed;
+    width: 2px;
+    height: 2px;
+    background: #00c8ff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+  }
+
+  /* Version badge */
+  .version-badge {
+    position: absolute;
+    top: 10px;
+    right: -20px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #00c8ff;
+    border: 1px solid rgba(0,200,255,0.4);
+    padding: 2px 6px;
+    background: rgba(0,200,255,0.05);
+  }
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<script>
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.width = p.style.height = (Math.random() > 0.5 ? '2px' : '1px');
+    document.body.appendChild(p);
+  }
+</script>
+
+<div class="logo-wrapper">
+
+  <!-- Icon -->
+  <div class="logo-box">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="hex-container">
+      <div class="hex">
+        <span class="icon-c">C</span>
+      </div>
+    </div>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    <div class="scan-line"></div>
+  </div>
+
+  <!-- Wordmark -->
+  <div class="wordmark">
+    <div class="version-badge">v1.0</div>
+    <div class="title">CODEX</div>
+    <div class="tagline">⬡ Software Development System ⬡</div>
+    <div class="data-lines">
+      <div class="data-line">// SYSTEM INITIALIZED . BUILD 2026.04</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEX — Perfil</title>
+</head>
+<body>
+  <div style="padding: 48px; min-height: 100vh; background: transparent; color: inherit;">
+    <div style="max-width: 820px; margin: 0 auto;">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+        <div style="width:52px;height:52px;border-radius:12px;background:rgba(184,134,11,0.16);display:flex;align-items:center;justify-content:center;font-size:24px;color:#b8860b;">
+          NA
+        </div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--ink);">Mi Perfil</div>
+          <div style="font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:6px;">Gestiona tu cuenta, seguridad y plan</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px;">
+        <div style="background:white;border:1px solid rgba(184,134,11,0.18);border-radius:12px;padding:24px;">
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">Perfil</div>
+          <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px;">Nombre de usuario</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Email y plan de suscripción.</div>
+          <div style="display:grid;grid-template-columns:1fr;gap:10px;">
+            <div><strong>Nombre:</strong> <span id="profileName">—</span></div>
+            <div><strong>Email:</strong> <span id="profileEmail">—</span></div>
+            <div><strong>Rol:</strong> <span id="profileRole">—</span></div>
+            <div><strong>Plan:</strong> <span id="profilePlan">—</span></div>
+          </div>
+        </div>
+        <div style="background:var(--ink);color:var(--gold);border:1px solid rgba(184,134,11,0.18);border-radius:12px;padding:24px;">
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">Seguridad</div>
+          <p style="font-size:12px;line-height:1.8;color:rgba(255,255,255,0.8);">Cambia tu contraseña, configura la autenticación y consulta el histórico de inicio de sesión.</p>
+          <button style="margin-top:14px;padding:12px 18px;background:var(--gold);color:var(--ink);border:none;border-radius:4px;font-size:11px;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:2px;cursor:pointer;">Editar seguridad</button>
+        </div>
+      </div>
+
+      <div style="background:white;border:1px solid rgba(184,134,11,0.18);border-radius:12px;padding:24px;">
+        <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">Preferencias</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.8;">Mantén tus notificaciones y alertas actualizadas para recibir avisos importantes de publicación y facturación.</p>
+        <ul style="margin-top:16px;display:grid;gap:10px;font-size:12px;color:var(--ink);">
+          <li>Notificaciones de publicaciones</li>
+          <li>Alertas de derechos de autor</li>
+          <li>Resumen mensual del proyecto</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "// CODEX — VS Code Project Settings": "",
+
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.tabSize": 2,
+  "editor.wordWrap": "on",
+  "editor.fontSize": 14,
+  "editor.lineHeight": 1.6,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": true,
+  "editor.inlineSuggest.enabled": true,
+
+  "files.associations": {
+    "*.html": "html",
+    "*.sql":  "sql",
+    ".env":   "dotenv",
+    ".env.*": "dotenv",
+    "api.http": "http"
+  },
+
+  "files.exclude": {
+    "node_modules": true,
+    ".env": false
+  },
+
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.donotShowInfoMsg": true,
+  "liveServer.settings.host": "127.0.0.1",
+  "liveServer.settings.root": "/",
+
+  "sqltools.connections": [
+    {
+      "name": "CODEX — Supabase",
+      "driver": "PostgreSQL",
+      "server": "db.REEMPLAZA.supabase.co",
+      "port": 5432,
+      "database": "postgres",
+      "username": "postgres",
+      "password": "TU_PASSWORD_DE_SUPABASE",
+      "ssl": true
+    }
+  ],
+
+  "emmet.includeLanguages": {
+    "javascript": "javascriptreact"
+  },
+
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[sql]": {
+    "editor.defaultFormatter": "adpyke.codesnap"
+  }
+}

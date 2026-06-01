@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEX — Plataforma Editorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CODEX — GLOBAL DESIGN SYSTEM
+   ═══════════════════════════════════════════ */
+:root {
+  /* Paleta base */
+  --ink:        #0e0c0a;
+  --paper:      #faf7f2;
+  --cream:      #f0ead8;
+  --gold:       #b8860b;
+  --gold-lt:    #d4a843;
+  --gold-pale:  #f5e6c0;
+  --gold-dim:   rgba(184,134,11,0.15);
+  --rust:       #7a3020;
+  --sage:       #3d5244;
+  --charcoal:   #2a2520;
+  --muted:      #7a6e62;
+  --border:     rgba(184,134,11,0.22);
+
+  /* Admin / dark palette */
+  --dark-bg:    #080a0f;
+  --dark-surf:  #0f1218;
+  --dark-surf2: #161b24;
+  --dark-bdr:   rgba(255,255,255,0.06);
+  --cyan:       #4ecdc4;
+  --red:        #e05252;
+  --green:      #52c07a;
+  --amber:      #e09a3a;
+  --blue:       #5b8dee;
+
+  /* Typography */
+  --font-display: 'Playfair Display', serif;
+  --font-mono:    'DM Mono', monospace;
+  --font-ui:      'Syne', sans-serif;
+  --font-body:    'Cormorant Garamond', serif;
+
+  /* Transitions */
+  --ease:  cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 0.18s;
+  --t-mid:  0.35s;
+  --t-slow: 0.6s;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-mono);
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+/* ── APP SHELL ── */
+#app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* ── VIEW TRANSITIONS ── */
+.view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity var(--t-mid) var(--ease), transform var(--t-mid) var(--ease);
+  will-change: opacity, transform;
+}
+
+.view.active {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.view.exit {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* ── GLOBAL LOADING SCREEN ── */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  gap: 20px;
+  transition: opacity 0.5s ease;
+  /* Fallback: ocultar splash automáticamente si JS falla */
+  animation: splashAutoHide 2.6s ease 0s 1 forwards;
+}
+
+#splash.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-hex {
+  width: 56px; height: 56px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  animation: splashPulse 1.4s ease-in-out infinite;
+}
+.splash-hex span {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 900; color: var(--ink);
+}
+@keyframes splashPulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(0.88); opacity: 0.7; }
+}
+
+.splash-title {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 900;
+  letter-spacing: 8px; color: var(--paper);
+}
+
+.splash-bar {
+  width: 180px; height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 1px; overflow: hidden;
+}
+.splash-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+  border-radius: 1px;
+  animation: splashLoad 1.2s var(--ease) forwards;
+}
+@keyframes splashLoad { from { width: 0%; } to { width: 100%; } }
+
+/* Oculta el splash pasado ~2.6s por si el JS no se ejecuta correctamente */
+@keyframes splashAutoHide {
+  0%   { opacity: 1; pointer-events: auto; }
+  85%  { opacity: 1; pointer-events: auto; }
+  100% { opacity: 0; pointer-events: none; visibility: hidden; }
+}
+
+.splash-sub {
+  font-size: 10px; letter-spacing: 3px;
+  color: rgba(212,168,67,0.5); text-transform: uppercase;
+}
+
+/* ── GLOBAL NAV BAR (visible cuando hay sesión) ── */
+#globalNav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(14,12,10,0.95);
+  border-bottom: 1px solid rgba(184,134,11,0.15);
+  backdrop-filter: blur(12px);
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  z-index: 500;
+  transition: transform var(--t-mid) var(--ease);
+}
+
+#globalNav.visible { display: flex; }
+
+.gnav-brand {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.gnav-hex {
+  width: 28px; height: 28px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--t-fast) var(--ease);
+}
+.gnav-hex:hover { transform: scale(1.1); }
+.gnav-hex span { font-family: var(--font-display); font-size: 12px; font-weight: 900; color: var(--ink); }
+.gnav-name { font-family: var(--font-ui); font-size: 14px; font-weight: 700; letter-spacing: 4px; color: var(--paper); }
+
+.gnav-links { display: flex; align-items: center; gap: 4px; }
+
+.gnav-link {
+  padding: 6px 14px;
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: rgba(255,255,255,0.4); cursor: pointer; border-radius: 2px;
+  transition: all var(--t-fast);
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+}
+.gnav-link:hover { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.04); }
+.gnav-link.active { color: var(--gold-lt); border-color: rgba(184,134,11,0.25); background: rgba(184,134,11,0.06); }
+.gnav-link.admin-link { color: rgba(224,82,82,0.6); }
+.gnav-link.admin-link:hover { color: #e05252; border-color: rgba(224,82,82,0.3); background: rgba(224,82,82,0.06); }
+.gnav-link.admin-link.active { color: #e05252; border-color: rgba(224,82,82,0.4); background: rgba(224,82,82,0.08); }
+
+.gnav-right { display: flex; align-items: center; gap: 10px; }
+
+.gnav-user {
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer; padding: 4px 10px 4px 4px;
+  border: 1px solid rgba(184,134,11,0.2);
+  border-radius: 20px;
+  transition: all var(--t-fast);
+}
+.gnav-user:hover { border-color: var(--gold); background: rgba(184,134,11,0.05); }
+
+.gnav-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--ink);
+  font-family: var(--font-display);
+}
+.gnav-username { font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 0.5px; }
+
+.gnav-logout {
+  padding: 6px 12px;
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.25); cursor: pointer;
+  border: 1px solid transparent; border-radius: 2px;
+  transition: all var(--t-fast); font-family: var(--font-mono);
+}
+.gnav-logout:hover { color: #e05252; border-color: rgba(224,82,82,0.3); }
+
+/* ── USER DROPDOWN ── */
+.user-dropdown {
+  position: fixed;
+  top: 58px; right: 28px;
+  background: var(--charcoal);
+  border: 1px solid rgba(184,134,11,0.2);
+  border-radius: 4px;
+  min-width: 200px;
+  z-index: 600;
+  display: none;
+  animation: dropIn 0.2s var(--ease);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+}
+.user-dropdown.open { display: block; }
+@keyframes dropIn { from { opacity:0; transform: translateY(-6px); } to { opacity:1; transform:none; } }
+
+.dd-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(184,134,11,0.12);
+}
+.dd-name { font-size: 13px; color: var(--paper); margin-bottom: 2px; }
+.dd-email { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; }
+.dd-plan {
+  display: inline-block; margin-top: 6px;
+  font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 2px;
+  background: var(--gold-dim); color: var(--gold-lt);
+}
+
+.dd-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px; font-size: 12px; color: rgba(255,255,255,0.5);
+  cursor: pointer; transition: all var(--t-fast);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.dd-item:last-child { border: none; }
+.dd-item:hover { background: rgba(255,255,255,0.04); color: var(--paper); }
+.dd-item.danger:hover { color: #e05252; background: rgba(224,82,82,0.06); }
+.dd-icon { font-size: 14px; width: 16px; text-align: center; }
+
+/* ── TOAST GLOBAL ── */
+.g-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--charcoal); border: 1px solid rgba(184,134,11,0.3);
+  border-left: 3px solid var(--gold);
+  color: var(--paper); padding: 11px 20px;
+  border-radius: 3px; font-size: 11px; letter-spacing: 1px;
+  z-index: 9000; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  animation: toastIn 0.3s var(--ease);
+  font-family: var(--font-mono);
+}
+.g-toast.success { border-left-color: var(--green); }
+.g-toast.error   { border-left-color: var(--red); }
+@keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
+
+/* ── ROUTE GUARD SCREEN ── */
+#guardScreen {
+  position: fixed; inset: 0;
+  background: var(--ink);
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+  z-index: 800;
+}
+#guardScreen.show { display: flex; }
+.guard-icon { font-size: 36px; opacity: 0.4; }
+.guard-msg { font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+.guard-btn {
+  padding: 10px 24px; background: var(--gold); color: var(--ink);
+  border: none; border-radius: 3px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px;
+  text-transform: uppercase; font-weight: 700; margin-top: 8px;
+  transition: background var(--t-fast);
+}
+.guard-btn:hover { background: var(--gold-lt); }
+
+/* ── PAGE OFFSET when nav visible ── */
+.has-nav { padding-top: 52px; }
+
+/* ─────────────────────────────────────────
+   VIEW: AUTH
+   ───────────────────────────────────────── */
+#view-auth {
+  background: var(--ink);
+  display: flex;
+  min-height: 100vh;
+}
+
+.auth-bg {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+}
+.auth-bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(184,134,11,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184,134,11,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.auth-glow {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.14;
+  animation: gDrift 14s ease-in-out infinite alternate;
+}
+.auth-glow-1 { width:500px;height:500px;background:var(--gold);top:-100px;left:-100px; }
+.auth-glow-2 { width:350px;height:350px;background:#7a3020;bottom:-80px;right:-60px;animation-duration:10s;animation-direction:alternate-reverse; }
+@keyframes gDrift { from{transform:translate(0,0)} to{transform:translate(30px,20px)} }
+
+.auth-left {
+  width: 42%; min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: space-between; padding: 48px;
+  position: relative; z-index: 1;
+}
+.auth-right {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 48px 40px; position: relative; z-index: 1;
+}
+
+.auth-brand { display: flex; align-items: center; gap: 14px; }
+.auth-hex {
+  width: 40px; height: 40px; background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-hex span { font-family: var(--font-display); font-size: 18px; font-weight: 900; color: var(--ink); }
+.auth-brand-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: 6px; color: white; }
+.auth-brand-sub { font-size: 9px; letter-spacing: 3px; color: rgba(212,168,67,0.5); margin-top: 2px; }
+
+.auth-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
+.auth-eyebrow { font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; }
+.auth-title { font-family: var(--font-display); font-size: 52px; font-weight: 900; color: white; line-height: 1.05; margin-bottom: 20px; }
+.auth-title em { font-style: italic; color: var(--gold-lt); }
+.auth-desc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.9; letter-spacing: 0.5px; max-width: 320px; }
+.auth-stats { display: flex; gap: 32px; margin-top: 40px; }
+.auth-stat-num { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--gold-lt); }
+.auth-stat-label { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.25); text-transform: uppercase; }
+.auth-footer { font-size: 9px; color: rgba(255,255,255,0.15); letter-spacing: 1.5px; }
+
+/* Auth Card */
+.auth-card {
+  background: var(--paper); border-radius: 6px;
+  width: 100%; max-width: 420px; padding: 40px 36px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  position: relative; overflow: hidden;
+  animation: cardIn var(--t-mid) var(--ease);
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(16px) scale(0.98);}to{opacity:1;transform:none;} }
+.auth-card-bar { position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-lt),var(--gold)); }
+.ac-eyebrow { font-size: 10px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+.ac-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.ac-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; margin-bottom: 28px; }
+
+.social-btns { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
+.s-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px; border: 1px solid var(--border); border-radius: 3px;
+  background: white; cursor: pointer; font-family: var(--font-mono);
+  font-size: 11px; color: var(--charcoal); transition: all var(--t-fast);
+}
+.s-btn:hover { border-color: var(--gold); background: var(--gold-pale); transform: translateY(-1px); }
+
+.ac-divider { display:flex;align-items:center;gap:12px;margin-bottom:20px; }
+.ac-divider-line { flex:1;height:1px;background:var(--border); }
+.ac-divider-text { font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase; }
+
+.ac-group { display:flex;flex-direction:column;gap:6px;margin-bottom:14px; }
+.ac-label { font-size:10px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase; }
+.ac-input-wrap { position:relative; }
+.ac-input {
+  width:100%;background:white;border:1px solid var(--border);border-radius:3px;
+  padding:11px 14px;font-family:var(--font-mono);font-size:13px;color:var(--ink);
+  outline:none;transition:all var(--t-fast);
+}
+.ac-input:focus { border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,134,11,0.1); }
+.ac-eye { position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--muted);font-size:13px; }
+
+.ac-forgot { font-size:10px;color:var(--muted);cursor:pointer;letter-spacing:1px;text-align:right;display:block;margin:-6px 0 12px;transition:color var(--t-fast); }
+.ac-forgot:hover { color:var(--gold); }
+
+.ac-check-row { display:flex;align-items:flex-start;gap:10px;margin-bottom:18px; }
+.ac-check {
+  width:16px;height:16px;border:1.5px solid var(--border);border-radius:2px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:transparent;transition:all var(--t-fast);background:white;flex-shrink:0;margin-top:1px;
+}
+.ac-check.on { background:var(--gold);border-color:var(--gold);color:white; }
+.ac-check-label { font-size:11px;color:var(--muted);line-height:1.6;cursor:pointer; }
+.ac-check-label a { color:var(--gold);text-decoration:none; }
+
+.ac-submit {
+  width:100%;padding:13px;background:var(--ink);color:var(--gold-lt);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  border:none;border-radius:3px;cursor:pointer;transition:all var(--t-fast);
+  margin-bottom:18px;position:relative;
+}
+.ac-submit:hover { background:var(--charcoal);transform:translateY(-1px);box-shadow:0 8px 24px rgba(14,12,10,0.25); }
+.ac-submit .s-loader { display:none;width:16px;height:16px;border:2px solid rgba(212,168,67,0.3);border-top-color:var(--gold-lt);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto; }
+.ac-submit.loading .s-text { display:none; }
+.ac-submit.loading .s-loader { display:block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.ac-switch { text-align:center;font-size:11px;color:var(--muted); }
+.ac-switch-link { color:var(--gold);cursor:pointer;font-weight:500;transition:opacity var(--t-fast); }
+.ac-switch-link:hover { opacity:0.7; }
+
+.ac-error {
+  background:rgba(122,48,32,0.08);border:1px solid rgba(122,48,32,0.2);
+  border-radius:3px;padding:9px 12px;font-size:11px;color:var(--rust);
+  letter-spacing:0.5px;margin-bottom:14px;display:none;
+}
+.ac-success {
+  background:rgba(61,82,68,0.08);border:1px solid rgba(61,82,68,0.25);
+  border-radius:3px;padding:9px 12px;font-size:11px;color:var(--sage);
+  letter-spacing:0.5px;margin-bottom:14px;display:none;
+}
+
+.str-bar { height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden; }
+.str-fill { height:100%;border-radius:2px;transition:width 0.3s,background 0.3s;width:0%; }
+.str-label { font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-top:3px; }
+
+.code-inputs { display:flex;gap:8px;justify-content:center;margin:16px 0; }
+.code-digit {
+  width:44px;height:52px;border:1.5px solid var(--border);border-radius:3px;
+  background:white;font-family:var(--font-display);font-size:22px;font-weight:700;
+  text-align:center;color:var(--ink);outline:none;transition:all var(--t-fast);
+}
+.code-digit:focus { border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,134,11,0.12); }
+
+/* hidden util */
+.hidden { display:none!important; }
+
+/* ─────────────────────────────────────────
+   VIEW: PLATFORM (flujo de publicación)
+   Hereda estilos del paper theme
+   ───────────────────────────────────────── */
+#view-platform { background: var(--paper); color: var(--ink); min-height:100vh; }
+
+/* ─────────────────────────────────────────
+   VIEW: GENERATOR
+   ───────────────────────────────────────── */
+#view-generator { background: var(--paper); color: var(--ink); min-height:100vh; }
+
+/* ─────────────────────────────────────────
+   VIEW: ADMIN
+   ───────────────────────────────────────── */
+#view-admin { background: var(--dark-bg); color: #e8e4dc; min-height:100vh; }
+
+/* ─────────────────────────────────────────
+   VIEW: PROFILE
+   ───────────────────────────────────────── */
+#view-profile { background: var(--paper); color: var(--ink); min-height:100vh; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .auth-left { display:none; }
+  .auth-card { padding:28px 20px; }
+  .social-btns { grid-template-columns:1fr; }
+  .gnav-links { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════════════ -->
+<div id="splash">
+  <div class="splash-hex"><span>C</span></div>
+  <div class="splash-title">CODEX</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+  <div class="splash-sub">Plataforma Editorial</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     GLOBAL NAV
+══════════════════════════════════════════════ -->
+<nav id="globalNav">
+  <div class="gnav-brand" onclick="Router.go('platform')">
+    <div class="gnav-hex"><span>C</span></div>
+    <div class="gnav-name">CODEX</div>
+  </div>
+
+  <div class="gnav-links">
+    <div class="gnav-link" id="nl-platform" onclick="Router.go('platform')">Publicar</div>
+    <div class="gnav-link" id="nl-generator" onclick="Router.go('generator')">Generador</div>
+    <div class="gnav-link" id="nl-profile"   onclick="Router.go('profile')">Mi Perfil</div>
+    <div class="gnav-link admin-link hidden" id="nl-admin" onclick="Router.go('admin')">Admin ⬡</div>
+  </div>
+
+  <div class="gnav-right">
+    <div class="gnav-user" onclick="toggleDropdown()">
+      <div class="gnav-avatar" id="navAvatar">?</div>
+      <div class="gnav-username" id="navUsername">Usuario</div>
+    </div>
+    <div class="gnav-logout" onclick="Auth.logout()">Salir</div>
+  </div>
+</nav>
+
+<!-- User dropdown -->
+<div class="user-dropdown" id="userDropdown">
+  <div class="dd-header">
+    <div class="dd-name" id="ddName">—</div>
+    <div class="dd-email" id="ddEmail">—</div>
+    <span class="dd-plan" id="ddPlan">Gratuito</span>
+  </div>
+  <div class="dd-item" onclick="Router.go('profile');toggleDropdown()"><span class="dd-icon">◉</span> Mi Perfil</div>
+  <div class="dd-item" onclick="Router.go('platform');toggleDropdown()"><span class="dd-icon">📚</span> Mis Libros</div>
+  <div class="dd-item" onclick="Router.go('generator');toggleDropdown()"><span class="dd-icon">✦</span> Generador IA</div>
+  <div class="dd-item danger" onclick="Auth.logout()"><span class="dd-icon">⏻</span> Cerrar sesión</div>
+</div>
+
+<!-- Route guard -->
+<div id="guardScreen">
+  <div class="guard-icon">🔒</div>
+  <div class="guard-msg">Acceso restringido</div>
+  <button class="guard-btn" onclick="Router.go('auth')">Ir al login</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP SHELL — Views se inyectan aquí
+══════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- VIEW: AUTH -->
+  <div class="view" id="view-auth">
+    <div class="auth-bg">
+      <div class="auth-bg-grid"></div>
+      <div class="auth-glow auth-glow-1"></div>
+      <div class="auth-glow auth-glow-2"></div>
+    </div>
+    <div style="display:flex;min-height:100vh;position:relative;z-index:1;">
+      <!-- Left hero -->
+      <div class="auth-left">
+        <div class="auth-brand">
+          <div class="auth-hex"><span>C</span></div>
+          <div>
+            <div class="auth-brand-name">CODEX</div>
+            <div class="auth-brand-sub">Plataforma Editorial</div>
+          </div>
+        </div>
+        <div class="auth-hero">
+          <div class="auth-eyebrow">Bienvenido de vuelta</div>
+          <h1 class="auth-title">Tu obra,<br><em>protegida</em><br>y lista.</h1>
+          <p class="auth-desc">Publica con derechos de autor registrados, diseño editorial profesional y distribución digital en minutos.</p>
+          <div class="auth-stats">
+            <div><div class="auth-stat-num">4.2k</div><div class="auth-stat-label">Autores</div></div>
+            <div><div class="auth-stat-num">18k</div><div class="auth-stat-label">Libros</div></div>
+            <div><div class="auth-stat-num">99%</div><div class="auth-stat-label">Protegidos</div></div>
+          </div>
+        </div>
+        <div class="auth-footer">© 2026 CODEX — Plataforma Editorial · v1.0</div>
+      </div>
+
+      <!-- Right: card switcher -->
+      <div class="auth-right">
+
+        <!-- LOGIN -->
+        <div class="auth-card" id="cardLogin">
+          <div class="auth-card-bar"></div>
+          <div class="ac-eyebrow">Acceso</div>
+          <div class="ac-title">Iniciar sesión</div>
+          <div class="ac-sub">Continúa donde lo dejaste.</div>
+          <div class="social-btns">
+            <button class="s-btn" onclick="socialLogin('Google')"><b>G</b> Google</button>
+            <button class="s-btn" onclick="socialLogin('Facebook')"><b>f</b> Facebook</button>
+            <button class="s-btn" onclick="socialLogin('Apple')"><b>⌘</b> Apple</button>
+          </div>
+          <div class="ac-divider"><div class="ac-divider-line"></div><div class="ac-divider-text">o con email</div><div class="ac-divider-line"></div></div>
+          <div class="ac-error" id="loginErr">Credenciales incorrectas. Intenta de nuevo.</div>
+          <div class="ac-group">
+            <div class="ac-label">Correo electrónico</div>
+            <div class="ac-input-wrap">
+              <input class="ac-input" type="email" id="loginEmail" placeholder="correo@ejemplo.com">
+              <span class="ac-eye">✉</span>
+            </div>
+          </div>
+          <div class="ac-group">
+            <div class="ac-label">Contraseña</div>
+            <div class="ac-input-wrap">
+              <input class="ac-input" type="password" id="loginPass" placeholder="••••••••">
+              <span class="ac-eye" onclick="togglePass('loginPass',this)">👁</span>
+            </div>
+          </div>
+          <span class="ac-forgot" onclick="switchCard('cardRecover')">¿Olvidaste tu contraseña?</span>
+          <div class="ac-check-row">
+            <div class="ac-check" id="rememberMe" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'✓':''"></div>
+            <span class="ac-check-label" onclick="document.getElementById('rememberMe').click()">Mantener sesión iniciada</span>
+          </div>
+          <button class="ac-submit" id="loginBtn" onclick="doLogin()">
+            <span class="s-text">Entrar</span><div class="s-loader"></div>
+          </button>
+          <div class="ac-switch">¿No tienes cuenta? <span class="ac-switch-link" onclick="switchCard('cardRegister')">Regístrate gratis</span></div>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="auth-card hidden" id="cardRegister">
+          <div class="auth-card-bar"></div>
+          <div class="ac-eyebrow">Nuevo autor</div>
+          <div class="ac-title">Crear cuenta</div>
+          <div class="ac-sub">Únete a más de 4,200 autores.</div>
+          <div class="social-btns">
+            <button class="s-btn" onclick="socialLogin('Google')"><b>G</b> Google</button>
+            <button class="s-btn" onclick="socialLogin('Facebook')"><b>f</b> Facebook</button>
+            <button class="s-btn" onclick="socialLogin('Apple')"><b>⌘</b> Apple</button>
+          </div>
+          <div class="ac-divider"><div class="ac-divider-line"></div><div class="ac-divider-text">o con email</div><div class="ac-divider-line"></div></div>
+          <div class="ac-error" id="regErr"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="ac-group"><div class="ac-label">Nombre</div><input class="ac-input" type="text" id="regFirst" placeholder="Nombre"></div>
+            <div class="ac-group"><div class="ac-label">Apellido</div><input class="ac-input" type="text" id="regLast" placeholder="Apellido"></div>
+          </div>
+          <div class="ac-group"><div class="ac-label">Correo</div><div class="ac-input-wrap"><input class="ac-input" type="email" id="regEmail" placeholder="correo@ejemplo.com"><span class="ac-eye">✉</span></div></div>
+          <div class="ac-group">
+            <div class="ac-label">Contraseña</div>
+            <div class="ac-input-wrap"><input class="ac-input" type="password" id="regPass" placeholder="Mínimo 8 caracteres" oninput="checkStr(this)"><span class="ac-eye" onclick="togglePass('regPass',this)">👁</span></div>
+            <div class="str-bar"><div class="str-fill" id="strFill"></div></div>
+            <div class="str-label" id="strLabel">Ingresa una contraseña</div>
+          </div>
+          <div class="ac-group" style="margin-bottom:12px;"><div class="ac-label">Confirmar</div><div class="ac-input-wrap"><input class="ac-input" type="password" id="regConf" placeholder="Repetir contraseña"><span class="ac-eye" onclick="togglePass('regConf',this)">👁</span></div></div>
+          <div class="ac-check-row">
+            <div class="ac-check" id="termsChk" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'✓':''"></div>
+            <span class="ac-check-label" onclick="document.getElementById('termsChk').click()">Acepto los <a href="#">Términos</a> y la <a href="#">Privacidad</a></span>
+          </div>
+          <button class="ac-submit" id="regBtn" onclick="doRegister()">
+            <span class="s-text">Crear cuenta</span><div class="s-loader"></div>
+          </button>
+          <div class="ac-switch">¿Ya tienes cuenta? <span class="ac-switch-link" onclick="switchCard('cardLogin')">Inicia sesión</span></div>
+        </div>
+
+        <!-- RECOVER -->
+        <div class="auth-card hidden" id="cardRecover">
+          <div class="auth-card-bar"></div>
+          <div class="ac-eyebrow">Seguridad</div>
+          <div class="ac-title">Recuperar acceso</div>
+          <div class="ac-sub">Te enviaremos un código de verificación.</div>
+          <div class="ac-success" id="recoverOk">Código enviado. Revisa tu bandeja.</div>
+          <div class="ac-error" id="recoverErr"></div>
+          <div id="recStep1">
+            <div class="ac-group"><div class="ac-label">Correo registrado</div><div class="ac-input-wrap"><input class="ac-input" type="email" id="recEmail" placeholder="correo@ejemplo.com"><span class="ac-eye">✉</span></div></div>
+            <button class="ac-submit" onclick="sendCode()"><span class="s-text">Enviar código</span><div class="s-loader"></div></button>
+          </div>
+          <div id="recStep2" class="hidden">
+            <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">Ingresa el código de 6 dígitos:</p>
+            <div class="code-inputs">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,0)">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,1)">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,2)">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,3)">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,4)">
+              <input class="code-digit" maxlength="1" oninput="codeNext(this,5)">
+            </div>
+            <div class="ac-group"><div class="ac-label">Nueva contraseña</div><div class="ac-input-wrap"><input class="ac-input" type="password" id="newPass" placeholder="Nueva contraseña"><span class="ac-eye" onclick="togglePass('newPass',this)">👁</span></div></div>
+            <button class="ac-submit" onclick="doRecover()"><span class="s-text">Cambiar contraseña</span><div class="s-loader"></div></button>
+          </div>
+          <div class="ac-switch" style="margin-top:8px;"><span class="ac-switch-link" onclick="switchCard('cardLogin')">← Volver al login</span></div>
+        </div>
+
+      </div><!-- /auth-right -->
+    </div>
+  </div><!-- /view-auth -->
+
+  <!-- VIEW: PLATFORM -->
+  <div class="view has-nav hidden" id="view-platform">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:20px;background:var(--paper);">
+      <div style="font-size:48px;">📖</div>
+      <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--ink);">Flujo de Publicación</div>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:1px;max-width:400px;text-align:center;line-height:1.8;">Aquí se integra <code>codex-platform.html</code> — el flujo de 5 pasos para publicar tu libro con derechos de autor.</p>
+      <button onclick="Router.go('generator')" style="padding:12px 28px;background:var(--ink);color:var(--gold-lt);border:none;border-radius:3px;font-family:var(--font-mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;">Ir al Generador →</button>
+    </div>
+  </div>
+
+  <!-- VIEW: GENERATOR -->
+  <div class="view has-nav hidden" id="view-generator">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:20px;background:var(--paper);">
+      <div style="font-size:48px;">✦</div>
+      <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--ink);">Generador de Libro IA</div>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:1px;max-width:400px;text-align:center;line-height:1.8;">Aquí se integra <code>codex-generator.html</code> — editor con Claude AI + exportación PDF profesional.</p>
+      <button onclick="Router.go('platform')" style="padding:12px 28px;background:var(--ink);color:var(--gold-lt);border:none;border-radius:3px;font-family:var(--font-mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;">← Volver a Publicar</button>
+    </div>
+  </div>
+
+  <!-- VIEW: PROFILE -->
+  <div class="view has-nav hidden" id="view-profile">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:20px;background:var(--paper);">
+      <div style="font-size:48px;">◉</div>
+      <div style="font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--ink);">Mi Perfil</div>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:1px;max-width:400px;text-align:center;line-height:1.8;">Aquí se integra el panel de perfil de <code>codex-auth.html</code> — datos del autor, seguridad y plan.</p>
+      <div id="profileSummary" style="background:white;border:1px solid var(--border);border-radius:4px;padding:24px 32px;text-align:center;min-width:280px;">
+        <div style="font-family:var(--font-display);font-size:18px;color:var(--ink);margin-bottom:4px;" id="pName">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;" id="pEmail">—</div>
+        <div style="font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;" id="pRole">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW: ADMIN -->
+  <div class="view has-nav hidden" id="view-admin">
+    <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:20px;background:var(--dark-bg);">
+      <div style="font-size:48px;">⬡</div>
+      <div style="font-family:var(--font-ui);font-size:28px;font-weight:800;letter-spacing:2px;color:#e8e4dc;">Panel de Administración</div>
+      <p style="font-size:12px;color:#4a4640;letter-spacing:1px;max-width:400px;text-align:center;line-height:1.8;">Aquí se integra <code>codex-admin.html</code> — control total de usuarios, libros, pagos y reportes.</p>
+      <div style="font-size:10px;letter-spacing:2px;color:#e05252;border:1px solid rgba(224,82,82,0.3);padding:6px 14px;border-radius:2px;">● Acceso restringido a administradores</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════
+     CORE SCRIPTS
+══════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════
+   AUTH MODULE
+══════════════════════════════════════ */
+const Auth = (() => {
+  const STORAGE_KEY = 'codex_session';
+
+  let _user = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); }
+    catch { return null; }
+  })();
+
+  function _save() {
+    if (_user) localStorage.setItem(STORAGE_KEY, JSON.stringify(_user));
+    else localStorage.removeItem(STORAGE_KEY);
+  }
+
+  function _updateNav() {
+    const nav = document.getElementById('globalNav');
+    const adminLink = document.getElementById('nl-admin');
+    if (!nav) {
+      console.warn('[CODEX] globalNav no encontrado en el DOM');
+      if (adminLink) adminLink.classList.add('hidden');
+      return;
+    }
+
+    if (!_user) {
+      nav.classList.remove('visible');
+      if (adminLink) adminLink.classList.add('hidden');
+      return;
+    }
+
+    nav.classList.add('visible');
+    // Avatar & name
+    const initials = (_user.name||'U').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('navAvatar')?.textContent   = initials;
+    document.getElementById('navUsername')?.textContent = _user.name?.split(' ')[0] || 'Usuario';
+    document.getElementById('ddName')?.textContent      = _user.name  || '—';
+    document.getElementById('ddEmail')?.textContent     = _user.email || '—';
+    document.getElementById('ddPlan')?.textContent      = _user.plan  || 'Gratuito';
+    document.getElementById('pName')?.textContent       = _user.name  || '—';
+    document.getElementById('pEmail')?.textContent      = _user.email || '—';
+    document.getElementById('pRole')?.textContent       = _user.role  || 'Autor';
+    document.getElementById('profileName')?.textContent = _user.name  || '—';
+    document.getElementById('profileEmail')?.textContent= _user.email || '—';
+    document.getElementById('profileRole')?.textContent = _user.role  || 'Autor';
+    document.getElementById('profilePlan')?.textContent = _user.plan  || '—';
+    // Admin link
+    if (adminLink) {
+      if (_user.role === 'admin') adminLink.classList.remove('hidden');
+      else adminLink.classList.add('hidden');
+    }
+  }
+
+  return {
+    get user() { return _user; },
+    isLoggedIn() { return !!_user; },
+    isAdmin()    { return _user?.role === 'admin'; },
+
+    login(userData) {
+      _user = { ...userData, loginAt: Date.now() };
+      _save();
+      _updateNav();
+      Router.go('platform');
+      gToast('✦ Sesión iniciada — Bienvenido, ' + (_user.name?.split(' ')[0] || ''), 'success');
+    },
+
+    logout() {
+      _user = null;
+      _save();
+      _updateNav();
+      Router.go('auth');
+      gToast('Sesión cerrada', 'gold');
+    },
+
+    init() { _updateNav(); }
+  };
+})();
+
+/* ══════════════════════════════════════
+   ROUTER MODULE
+══════════════════════════════════════ */
+const Router = (() => {
+  const VIEWS = ['auth', 'platform', 'generator', 'profile', 'admin'];
+  let _current = null;
+
+  // Route guards
+  const _guards = {
+    platform:  () => Auth.isLoggedIn(),
+    generator: () => Auth.isLoggedIn(),
+    profile:   () => Auth.isLoggedIn(),
+    admin:     () => Auth.isLoggedIn() && Auth.isAdmin(),
+    auth:      () => true,
+  };
+
+  function _setActiveNav(view) {
+    document.querySelectorAll('.gnav-link').forEach(l => l.classList.remove('active'));
+    const el = document.getElementById('nl-' + view);
+    if (el) el.classList.add('active');
+  }
+
+  return {
+    go(view) {
+      if (!VIEWS.includes(view)) view = 'auth';
+
+      // Guard check
+      const allowed = _guards[view] ? _guards[view]() : true;
+      if (!allowed) {
+        if (!Auth.isLoggedIn()) { this.go('auth'); return; }
+        gToast('Acceso restringido', 'error');
+        return;
+      }
+
+      // Exit current
+      if (_current) {
+        const prev = document.getElementById('view-' + _current);
+        if (prev) {
+          prev.classList.add('exit');
+          setTimeout(() => { prev.classList.remove('active','exit'); prev.classList.add('hidden'); }, 300);
+        }
+      }
+
+      // Enter new
+      setTimeout(() => {
+        const next = document.getElementById('view-' + view);
+        if (next) {
+          next.classList.remove('hidden');
+          requestAnimationFrame(() => next.classList.add('active'));
+        }
+        _current = view;
+        _setActiveNav(view);
+        window.location.hash = view;
+        // close dropdown
+        document.getElementById('userDropdown')?.classList.remove('open');
+      }, _current ? 200 : 0);
+    },
+
+    init() {
+      const hash = window.location.hash.replace('#','');
+      const start = VIEWS.includes(hash) ? hash : (Auth.isLoggedIn() ? 'platform' : 'auth');
+      this.go(start);
+    }
+  };
+})();
+
+/* ══════════════════════════════════════
+   AUTH FORMS
+══════════════════════════════════════ */
+function switchCard(id) {
+  ['cardLogin','cardRegister','cardRecover'].forEach(c => {
+    const el = document.getElementById(c);
+    el.classList.add('hidden');
+    el.style.animation = 'none';
+  });
+  const target = document.getElementById(id);
+  target.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    target.style.animation = 'cardIn 0.4s var(--ease) forwards';
+  });
+  // Clear errors
+  document.querySelectorAll('.ac-error,.ac-success').forEach(e => e.style.display = 'none');
+}
+
+function togglePass(inputId, icon) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+  icon.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+function checkStr(input) {
+  const v = input.value;
+  let s = 0;
+  if (v.length >= 8) s++;
+  if (/[A-Z]/.test(v)) s++;
+  if (/[0-9]/.test(v)) s++;
+  if (/[^A-Za-z0-9]/.test(v)) s++;
+  const lvl = [
+    { w:'0%',  bg:'var(--border)', t:'Ingresa una contraseña' },
+    { w:'25%', bg:'var(--rust)',   t:'Débil' },
+    { w:'50%', bg:'#c47a00',       t:'Regular' },
+    { w:'75%', bg:'var(--gold)',   t:'Buena' },
+    { w:'100%',bg:'var(--sage)',   t:'Excelente' },
+  ][v.length === 0 ? 0 : Math.min(s, 4)];
+  document.getElementById('strFill').style.width    = lvl.w;
+  document.getElementById('strFill').style.background = lvl.bg;
+  document.getElementById('strLabel').textContent   = lvl.t;
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+
+  if (!email || !pass) {
+    errEl.textContent = 'Completa todos los campos.';
+    errEl.style.display = 'block'; return;
+  }
+
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    // Demo: admin@codex.com = admin, cualquier otro = autor
+    const isAdmin = email.toLowerCase().includes('admin');
+    Auth.login({
+      name:  email.split('@')[0].replace(/\./g,' ').replace(/\b\w/g,c=>c.toUpperCase()),
+      email: email,
+      role:  isAdmin ? 'admin' : 'author',
+      plan:  isAdmin ? 'Editorial' : 'Gratuito',
+    });
+  }, 1200);
+}
+
+function socialLogin(provider) {
+  const btn = event.currentTarget;
+  const orig = btn.innerHTML;
+  btn.innerHTML = 'Conectando…'; btn.disabled = true;
+  setTimeout(() => {
+    btn.innerHTML = orig; btn.disabled = false;
+    Auth.login({
+      name:  provider + ' User',
+      email: provider.toLowerCase() + '@social.com',
+      role:  'author',
+      plan:  'Gratuito',
+    });
+  }, 1000);
+}
+
+function doRegister() {
+  const first = document.getElementById('regFirst').value.trim();
+  const last  = document.getElementById('regLast').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const conf  = document.getElementById('regConf').value;
+  const terms = document.getElementById('termsChk').classList.contains('on');
+  const errEl = document.getElementById('regErr');
+  const btn   = document.getElementById('regBtn');
+  errEl.style.display = 'none';
+
+  if (!first || !email || !pass) { errEl.textContent = 'Completa los campos obligatorios.'; errEl.style.display='block'; return; }
+  if (pass !== conf)             { errEl.textContent = 'Las contraseñas no coinciden.';     errEl.style.display='block'; return; }
+  if (!terms)                    { errEl.textContent = 'Acepta los términos para continuar.';errEl.style.display='block'; return; }
+
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    Auth.login({ name: (first+' '+last).trim(), email, role: 'author', plan: 'Gratuito' });
+  }, 1400);
+}
+
+function sendCode() {
+  const email = document.getElementById('recEmail').value.trim();
+  const errEl = document.getElementById('recoverErr');
+  const okEl  = document.getElementById('recoverOk');
+  if (!email) { errEl.textContent='Ingresa tu correo.'; errEl.style.display='block'; return; }
+  errEl.style.display='none'; okEl.style.display='block';
+  setTimeout(() => {
+    document.getElementById('recStep1').classList.add('hidden');
+    document.getElementById('recStep2').classList.remove('hidden');
+  }, 700);
+}
+
+function codeNext(input, idx) {
+  if (input.value.length === 1) {
+    const digits = document.querySelectorAll('.code-digit');
+    if (idx < 5) digits[idx+1].focus();
+  }
+}
+
+function doRecover() {
+  gToast('Contraseña actualizada correctamente', 'success');
+  switchCard('cardLogin');
+  document.getElementById('recStep1').classList.remove('hidden');
+  document.getElementById('recStep2').classList.add('hidden');
+  document.getElementById('recoverOk').style.display='none';
+}
+
+/* ══════════════════════════════════════
+   UI HELPERS
+══════════════════════════════════════ */
+function toggleDropdown() {
+  document.getElementById('userDropdown')?.classList.toggle('open');
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  const dd  = document.getElementById('userDropdown');
+  const btn = document.querySelector('.gnav-user');
+  if (!dd) return;
+  if (!dd.contains(e.target) && !btn?.contains(e.target)) dd.classList.remove('open');
+});
+
+function gToast(msg, type = 'gold') {
+  document.querySelectorAll('.g-toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = `g-toast ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+  const color = type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--green)' : 'var(--gold)';
+  t.innerHTML = `<span style="color:${color};">●</span> ${msg}`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ══════════════════════════════════════
+   INTEGRATION HELPER
+   Para cargar vistas externas desde
+   archivos .html separados en Termux/Acode
+══════════════════════════════════════ */
+const Loader = {
+  /**
+   * Carga el contenido de un archivo externo
+   * e inyecta el <body> en el view indicado.
+   * Uso: Loader.inject('platform', 'views/platform.html')
+   */
+  async inject(viewId, filePath) {
+    try {
+      const res  = await fetch(filePath);
+      const html = await res.text();
+      const doc  = new DOMParser().parseFromString(html, 'text/html');
+      const view = document.getElementById('view-' + viewId);
+      if (!view) return;
+
+      // Reemplaza el contenido placeholder
+      view.innerHTML = doc.body.innerHTML;
+
+      // Inyecta estilos de la vista externa
+      doc.querySelectorAll('link[rel="stylesheet"], style').forEach(old => {
+        if (old.tagName === 'LINK') {
+          const href = old.href;
+          if (!href || document.head.querySelector(`link[href="${href}"]`)) return;
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          document.head.appendChild(link);
+        } else {
+          const style = document.createElement('style');
+          style.textContent = old.textContent;
+          document.head.appendChild(style);
+        }
+      });
+
+      // Re-ejecuta los scripts de la vista
+      doc.querySelectorAll('script').forEach(old => {
+        const s = document.createElement('script');
+        if (old.src) { s.src = old.src; s.async = false; }
+        else s.textContent = old.textContent;
+        document.body.appendChild(s);
+      });
+
+      console.log(`[CODEX] Vista "${viewId}" cargada desde ${filePath}`);
+    } catch (err) {
+      console.warn(`[CODEX] No se pudo cargar ${filePath}:`, err.message);
+    }
+  },
+
+  /**
+   * Carga todas las vistas externas.
+   * Llama esto después de servir desde Termux:
+   *   live-server --port=8080
+   */
+  async loadAll() {
+    const targets = [
+      { id: 'platform',  file: 'views/platform.html' },
+      { id: 'generator', file: 'views/generator.html' },
+      { id: 'profile',   file: 'views/profile.html' },
+      { id: 'admin',     file: 'views/admin.html' },
+    ];
+    await Promise.all(targets.map(item => this.inject(item.id, item.file)));
+    console.log('[CODEX] Todas las vistas cargadas.');
+  }
+};
+
+/* ══════════════════════════════════════
+   BOOT SEQUENCE
+══════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  // 1. Handle hash navigation (botón atrás del browser)
+  window.addEventListener('hashchange', () => {
+    const hash = window.location.hash.replace('#','');
+    if (hash) Router.go(hash);
+  });
+
+  // 3. Splash → luego cargar vistas y arrancar router
+  setTimeout(async () => {
+    const splash = document.getElementById('splash');
+    splash.classList.add('hidden');
+    setTimeout(() => { splash.style.display = 'none'; }, 500);
+
+    // 4. Cargar vistas externas primero y actualizar estado
+    await Loader.loadAll();
+    Auth.init();
+
+    // 5. Iniciar router luego de tener los views disponibles
+    Router.init();
+
+  }, 1400);
+});
+</script>
+
+<!-- ══════════════════════════════════════════════
+     INSTRUCCIONES PARA TERMUX + ACODE
+     ══════════════════════════════════════════════
+
+  ESTRUCTURA DE CARPETAS:
+  ─────────────────────────────────────────────────
+  ~/codex/
+  ├── index.html           ← Este archivo
+  ├── views/
+  │   ├── platform.html    ← codex-platform.html  (renombrado)
+  │   ├── generator.html   ← codex-generator.html (renombrado)
+  │   ├── admin.html       ← codex-admin.html     (renombrado)
+  │   └── profile.html     ← Panel de perfil extraído de codex-auth.html
+  └── assets/
+      └── (imágenes, íconos, etc.)
+
+  SETUP EN TERMUX:
+  ─────────────────────────────────────────────────
+  pkg update && pkg upgrade
+  pkg install nodejs
+  npm install -g live-server
+  mkdir -p ~/codex/views ~/codex/assets
+  cd ~/codex
+  live-server --port=8080 --host=localhost
+
+  ABRIR EN ACODE:
+  ─────────────────────────────────────────────────
+  1. Abrir Acode → Abrir carpeta → ~/codex
+  2. Editar cualquier view directamente
+  3. Previsualizar en: http://localhost:8080
+
+  CREDENCIALES DE DEMO:
+  ─────────────────────────────────────────────────
+  Admin:  admin@codex.com  + cualquier contraseña
+  Autor:  cualquier email  + cualquier contraseña
+  Social: botones Google/Facebook/Apple
+
+══════════════════════════════════════════════ -->
+</body>
+</html>

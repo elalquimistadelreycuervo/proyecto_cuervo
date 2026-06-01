@@ -1,0 +1,255 @@
+# ══════════════════════════════════════════
+#  CODEX — REST Client (VS Code)
+#  Instalar: extensión "REST Client" (humao)
+#  Uso: clic en "Send Request" sobre cada bloque
+# ══════════════════════════════════════════
+
+@base = http://localhost:3000
+@token = PEGAR_TOKEN_AQUI
+
+### ── HEALTH ──────────────────────────────
+GET {{base}}/health
+
+### ── AUTH ────────────────────────────────
+
+### Login (admin)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@codex.com",
+  "password": "Admin2026!"
+}
+
+### Login (autor)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "carlos.mendoza@email.com",
+  "password": "Autor2026!"
+}
+
+### Registro
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "nuevo@email.com",
+  "password": "MiPass2026!",
+  "full_name": "Nuevo Autor",
+  "country": "México"
+}
+
+### Recuperar contraseña
+POST {{base}}/auth/recover
+Content-Type: application/json
+
+{ "email": "carlos.mendoza@email.com" }
+
+### ── USUARIO ──────────────────────────────
+
+### Mi perfil
+GET {{base}}/users/me
+Authorization: Bearer {{token}}
+
+### Actualizar perfil
+PATCH {{base}}/users/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "full_name": "Carlos M. Actualizado",
+  "bio": "Escritor mexicano apasionado por la ciencia ficción.",
+  "country": "México"
+}
+
+### Mis notificaciones
+GET {{base}}/users/me/notifications
+Authorization: Bearer {{token}}
+
+### ── LIBROS ───────────────────────────────
+
+### Lista de mis libros
+GET {{base}}/books
+Authorization: Bearer {{token}}
+
+### Lista filtrada por estado
+GET {{base}}/books?status=published&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Crear libro
+POST {{base}}/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mi Nuevo Libro",
+  "subtitle": "Un subtítulo fascinante",
+  "synopsis": "Esta es la sinopsis de mi obra.",
+  "genre": "novel",
+  "page_format": "a4",
+  "cover_style": "clasica",
+  "pub_year": 2026
+}
+
+### Obtener libro por ID
+GET {{base}}/books/10000000-0000-0000-0000-000000000001
+Authorization: Bearer {{token}}
+
+### Publicar libro
+POST {{base}}/books/10000000-0000-0000-0000-000000000001/publish
+Authorization: Bearer {{token}}
+
+### Ver secciones de un libro
+GET {{base}}/books/10000000-0000-0000-0000-000000000001/sections
+Authorization: Bearer {{token}}
+
+### Editar sección
+PATCH {{base}}/books/10000000-0000-0000-0000-000000000001/sections/SECTION_ID
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "La Luz que Llegó Tarde",
+  "content": "El observatorio estaba construido sobre el único cerro..."
+}
+
+### ── IA ────────────────────────────────────
+
+### Cuota disponible
+GET {{base}}/ai/quota
+Authorization: Bearer {{token}}
+
+### Mejorar texto
+POST {{base}}/ai/improve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "El cielo era azul y hacía mucho calor ese día.",
+  "action": "improve"
+}
+
+### Expandir texto
+POST {{base}}/ai/improve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "La protagonista miró por la ventana y suspiró.",
+  "action": "expand"
+}
+
+### Instrucción libre
+POST {{base}}/ai/improve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "text": "Era una noche oscura y fría.",
+  "action": "custom",
+  "instruction": "Reescríbelo en estilo Borges, con referencias a laberintos y el tiempo."
+}
+
+### ── DERECHOS ──────────────────────────────
+
+### Ver certificado de un libro
+GET {{base}}/copyright/10000000-0000-0000-0000-000000000001
+Authorization: Bearer {{token}}
+
+### Presentar disputa
+POST {{base}}/copyright/10000000-0000-0000-0000-000000000001/dispute
+Content-Type: application/json
+
+{
+  "claimant_name": "María García",
+  "claimant_email": "maria@email.com",
+  "description": "Este libro contiene fragmentos de mi obra publicada en 2024.",
+  "evidence_url": "https://ejemplo.com/evidencia.pdf"
+}
+
+### ── PAGOS ─────────────────────────────────
+
+### Historial de pagos
+GET {{base}}/payments
+Authorization: Bearer {{token}}
+
+### Mi suscripción activa
+GET {{base}}/subscriptions/me
+Authorization: Bearer {{token}}
+
+### Mejorar plan
+POST {{base}}/subscriptions/upgrade
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "plan": "pro" }
+
+### ── ADMIN ─────────────────────────────────
+
+### KPIs del dashboard
+GET {{base}}/admin/kpis
+Authorization: Bearer {{token}}
+
+### Todos los usuarios
+GET {{base}}/admin/users?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Buscar usuario
+GET {{base}}/admin/users?q=carlos&status=active
+Authorization: Bearer {{token}}
+
+### Editar usuario (suspender)
+PATCH {{base}}/admin/users/00000000-0000-0000-0000-000000000006
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "suspended",
+  "admin_note": "Múltiples reportes de contenido duplicado"
+}
+
+### Todos los libros
+GET {{base}}/admin/books?status=published&page=1
+Authorization: Bearer {{token}}
+
+### Todos los pagos
+GET {{base}}/admin/payments?status=pending
+Authorization: Bearer {{token}}
+
+### Procesar reembolso
+POST {{base}}/admin/payments/PAYMENT_ID/refund
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 990,
+  "reason": "Solicitud del cliente — no pudo usar el servicio"
+}
+
+### Log de actividad
+GET {{base}}/admin/activity?limit=50
+Authorization: Bearer {{token}}
+
+### Configuración del sistema
+GET {{base}}/admin/config
+Authorization: Bearer {{token}}
+
+### Actualizar configuración
+PATCH {{base}}/admin/config/ai_daily_limit_free
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "value": 8000 }
+
+### Todos los certificados
+GET {{base}}/admin/copyright?status=active
+Authorization: Bearer {{token}}
+
+### Revocar certificado
+POST {{base}}/admin/copyright/CERT_ID/revoke
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "reason": "Contenido plagiado verificado" }

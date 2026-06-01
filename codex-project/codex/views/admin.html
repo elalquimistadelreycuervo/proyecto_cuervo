@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CODEX — Panel de Administración</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080a0f;
+  --surface:   #0f1218;
+  --surface2:  #161b24;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.1);
+  --gold:      #c9a84c;
+  --gold-dim:  rgba(201,168,76,0.15);
+  --gold-glow: rgba(201,168,76,0.06);
+  --cyan:      #4ecdc4;
+  --cyan-dim:  rgba(78,205,196,0.12);
+  --red:       #e05252;
+  --red-dim:   rgba(224,82,82,0.12);
+  --green:     #52c07a;
+  --green-dim: rgba(82,192,122,0.12);
+  --amber:     #e09a3a;
+  --amber-dim: rgba(224,154,58,0.12);
+  --blue:      #5b8dee;
+  --blue-dim:  rgba(91,141,238,0.12);
+  --text:      #e8e4dc;
+  --text2:     #8a8680;
+  --text3:     #4a4640;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 1px; height: 100%;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  opacity: 0.2;
+}
+
+.sidebar-logo {
+  padding: 24px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+
+.s-hex {
+  width: 32px; height: 32px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.s-hex span { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 900; color: #080a0f; }
+
+.s-brand { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 4px; color: var(--text); }
+.s-role { font-size: 8px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-top: 1px; }
+
+.sidebar-admin {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.admin-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), #a07030);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #080a0f;
+  font-family: 'Playfair Display', serif;
+  flex-shrink: 0;
+}
+
+.admin-name { font-size: 12px; color: var(--text); }
+.admin-badge {
+  font-size: 8px; letter-spacing: 1.5px; color: var(--red);
+  text-transform: uppercase; margin-top: 2px;
+}
+
+nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+
+.nav-group { padding: 10px 20px 4px; font-size: 8px; letter-spacing: 3px; color: var(--text3); text-transform: uppercase; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px;
+  font-size: 11px; letter-spacing: 0.5px; color: var(--text2);
+  cursor: pointer; transition: all 0.2s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--gold); border-left-color: var(--gold); background: var(--gold-glow); }
+.nav-icon { font-size: 14px; width: 16px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto; background: var(--red);
+  color: white; font-size: 9px; font-weight: 700;
+  padding: 1px 6px; border-radius: 8px; min-width: 18px; text-align: center;
+}
+.nav-badge.gold { background: var(--gold); color: #080a0f; }
+.nav-badge.green { background: var(--green); color: #080a0f; }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 9px; color: var(--text3); letter-spacing: 1px;
+}
+
+.s-status {
+  display: flex; align-items: center; gap: 6px;
+  margin-bottom: 6px;
+}
+.s-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+
+.breadcrumb {
+  font-size: 11px; letter-spacing: 1px; color: var(--text2);
+  display: flex; align-items: center; gap: 8px;
+}
+.bc-sep { color: var(--text3); }
+.bc-current { color: var(--text); }
+
+.topbar-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 7px 12px;
+  width: 220px;
+}
+.topbar-search input {
+  background: transparent; border: none; outline: none;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--text); width: 100%;
+}
+.topbar-search input::placeholder { color: var(--text3); }
+.search-icon { color: var(--text3); font-size: 12px; }
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.tb-btn {
+  padding: 7px 14px;
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.5px;
+  text-transform: uppercase; border-radius: 3px; cursor: pointer;
+  border: 1px solid var(--border2); background: transparent; color: var(--text2);
+  transition: all 0.2s;
+}
+.tb-btn:hover { border-color: var(--gold); color: var(--gold); }
+.tb-btn.primary { background: var(--gold); color: #080a0f; border-color: var(--gold); font-weight: 700; }
+.tb-btn.primary:hover { background: #d4b060; }
+
+.alert-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; font-size: 12px;
+  transition: border-color 0.2s;
+}
+.alert-dot:hover { border-color: var(--gold); }
+.alert-dot::after {
+  content: '3'; position: absolute; top: -3px; right: -3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--red); color: white; font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1; overflow-y: auto; padding: 28px 32px;
+}
+
+/* ── SECTIONS ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-eyebrow { font-size: 9px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; margin-bottom: 5px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: var(--text); }
+.page-desc { font-size: 11px; color: var(--text2); margin-top: 4px; letter-spacing: 0.3px; }
+.head-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* ── KPI CARDS ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi:hover { border-color: var(--border2); }
+
+.kpi::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.kpi.gold::before { background: var(--gold); }
+.kpi.cyan::before { background: var(--cyan); }
+.kpi.green::before { background: var(--green); }
+.kpi.red::before { background: var(--red); }
+.kpi.blue::before { background: var(--blue); }
+.kpi.amber::before { background: var(--amber); }
+
+.kpi-label { font-size: 9px; letter-spacing: 2.5px; color: var(--text2); text-transform: uppercase; margin-bottom: 10px; }
+.kpi-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 8px; }
+.kpi-delta {
+  font-size: 10px; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 4px;
+}
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+.kpi-delta.flat { color: var(--text2); }
+
+.kpi-icon {
+  position: absolute; right: 16px; top: 16px;
+  font-size: 22px; opacity: 0.12;
+}
+
+/* ── TABLES ── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.table-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.table-title { font-size: 12px; letter-spacing: 2px; color: var(--text); font-weight: 500; }
+.table-tools { display: flex; gap: 8px; align-items: center; }
+
+.filter-select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 6px 10px;
+  font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2);
+  outline: none; cursor: pointer; appearance: none;
+}
+.filter-select:focus { border-color: var(--gold); color: var(--text); }
+
+.search-mini {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 6px 10px;
+  font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text);
+  outline: none; width: 160px;
+}
+.search-mini::placeholder { color: var(--text3); }
+.search-mini:focus { border-color: var(--gold); }
+
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--border); }
+th {
+  padding: 10px 16px; text-align: left;
+  font-size: 9px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase;
+  font-weight: 400; white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s; cursor: pointer;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+td { padding: 12px 16px; font-size: 11px; color: var(--text2); vertical-align: middle; }
+td.primary { color: var(--text); font-weight: 500; }
+
+/* ── STATUS BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap;
+}
+.badge::before { content: '●'; font-size: 6px; }
+.badge.active   { background: var(--green-dim);  color: var(--green); }
+.badge.suspended{ background: var(--amber-dim);  color: var(--amber); }
+.badge.banned   { background: var(--red-dim);    color: var(--red); }
+.badge.published{ background: var(--cyan-dim);   color: var(--cyan); }
+.badge.draft    { background: var(--gold-dim);   color: var(--gold); }
+.badge.processing{ background: var(--blue-dim);  color: var(--blue); }
+.badge.paid     { background: var(--green-dim);  color: var(--green); }
+.badge.refunded { background: var(--red-dim);    color: var(--red); }
+.badge.pending  { background: var(--amber-dim);  color: var(--amber); }
+.badge.pro      { background: var(--gold-dim);   color: var(--gold); }
+.badge.free     { background: rgba(255,255,255,0.05); color: var(--text3); }
+.badge.editorial{ background: var(--blue-dim);   color: var(--blue); }
+.badge.pending_review{ background: rgba(224,154,58,0.15); color: var(--amber); border: 1px solid rgba(224,154,58,0.3); }
+
+/* ── ACTION BTNS ── */
+.action-row { display: flex; gap: 5px; align-items: center; }
+
+.act {
+  padding: 4px 10px; border-radius: 2px; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 1px;
+  text-transform: uppercase; border: 1px solid var(--border); background: transparent;
+  color: var(--text2); transition: all 0.15s; white-space: nowrap;
+}
+.act:hover { border-color: var(--border2); color: var(--text); }
+.act.view:hover { border-color: var(--cyan); color: var(--cyan); }
+.act.edit:hover { border-color: var(--gold); color: var(--gold); }
+.act.suspend:hover { border-color: var(--amber); color: var(--amber); }
+.act.ban:hover { border-color: var(--red); color: var(--red); }
+.act.delete:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.act.refund:hover { border-color: var(--amber); color: var(--amber); }
+.act.restore:hover { border-color: var(--green); color: var(--green); }
+
+/* ── AVATAR CELL ── */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.u-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; font-family: 'Syne', sans-serif;
+  flex-shrink: 0;
+}
+
+/* ── CHART AREA ── */
+.charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 20px; overflow: hidden;
+}
+.chart-title { font-size: 11px; letter-spacing: 2px; color: var(--text2); margin-bottom: 16px; text-transform: uppercase; }
+
+/* Bar chart */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar {
+  width: 100%; border-radius: 2px 2px 0 0;
+  transition: opacity 0.2s; cursor: default;
+  position: relative;
+}
+.bar:hover { opacity: 0.8; }
+.bar-label { font-size: 8px; color: var(--text3); letter-spacing: 1px; }
+.bar-val { font-size: 9px; color: var(--text2); }
+
+/* Line chart (SVG) */
+.line-chart-wrap { position: relative; height: 100px; }
+
+/* Donut */
+.donut-wrap { display: flex; align-items: center; gap: 16px; }
+.donut-svg { flex-shrink: 0; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--text2); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.legend-val { margin-left: auto; color: var(--text); font-weight: 500; min-width: 30px; text-align: right; }
+
+/* Sparkline */
+.sparklines { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.spark-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 12px;
+}
+.spark-label { font-size: 9px; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 4px; }
+.spark-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.spark-svg { width: 100%; height: 30px; }
+
+/* ── MODAL ── */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(8,10,15,0.85);
+  z-index: 500; display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 6px; width: 90%; max-width: 520px; padding: 32px;
+  animation: mIn 0.3s cubic-bezier(0.22,1,0.36,1);
+  position: relative;
+}
+@keyframes mIn { from{opacity:0;transform:translateY(14px) scale(0.97);}to{opacity:1;transform:none;} }
+.modal-top { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.modal-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  flex-shrink: 0;
+}
+.modal-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+.modal-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text2); font-size: 14px; transition: all 0.2s;
+}
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+
+.modal-form { display: flex; flex-direction: column; gap: 14px; }
+.mf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mf-group { display: flex; flex-direction: column; gap: 5px; }
+.mf-group.full { grid-column: 1/-1; }
+.mf-label { font-size: 9px; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; }
+.mf-input, .mf-select {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 3px; padding: 9px 12px;
+  font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text);
+  outline: none; transition: border-color 0.2s; width: 100%;
+}
+.mf-input:focus, .mf-select:focus { border-color: var(--gold); }
+.mf-select { appearance: none; cursor: pointer; }
+
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.m-btn {
+  padding: 10px 20px; border-radius: 3px; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 2px;
+  text-transform: uppercase; border: none; transition: all 0.2s;
+}
+.m-btn.cancel { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+.m-btn.cancel:hover { border-color: var(--border2); color: var(--text); }
+.m-btn.confirm { background: var(--gold); color: #080a0f; font-weight: 700; }
+.m-btn.confirm:hover { background: #d4b060; }
+.m-btn.danger { background: var(--red); color: white; }
+.m-btn.danger:hover { background: #ea6060; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-left: 3px solid var(--gold);
+  color: var(--text); padding: 12px 18px;
+  border-radius: 3px; font-size: 11px; letter-spacing: 1px;
+  z-index: 1000; animation: tIn 0.3s ease;
+  display: flex; align-items: center; gap: 10px;
+  max-width: 320px;
+}
+.toast.error { border-left-color: var(--red); }
+.toast.success { border-left-color: var(--green); }
+@keyframes tIn { from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:none;} }
+
+/* ── PAGINATION ── */
+.pagination {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--text2); letter-spacing: 1px;
+}
+.page-btns { display: flex; gap: 4px; }
+.pg-btn {
+  width: 28px; height: 28px; border-radius: 3px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text2); cursor: pointer; font-family: 'DM Mono', monospace;
+  font-size: 10px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.pg-btn:hover { border-color: var(--gold); color: var(--gold); }
+.pg-btn.active { background: var(--gold); color: #080a0f; border-color: var(--gold); font-weight: 700; }
+
+/* ── ACTIVITY FEED ── */
+.activity-feed { display: flex; flex-direction: column; }
+.feed-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.feed-item:hover { background: rgba(255,255,255,0.01); }
+.feed-item:last-child { border-bottom: none; }
+.feed-icon {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0; margin-top: 1px;
+}
+.feed-text { flex: 1; }
+.feed-main { font-size: 11px; color: var(--text); margin-bottom: 2px; }
+.feed-main strong { color: var(--gold); font-weight: 500; }
+.feed-time { font-size: 9px; color: var(--text3); letter-spacing: 1px; }
+
+/* ── REPORTS ── */
+.report-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+.report-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 20px; cursor: pointer; transition: all 0.2s;
+}
+.report-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.rc-icon { font-size: 24px; margin-bottom: 10px; }
+.rc-name { font-size: 13px; color: var(--text); margin-bottom: 4px; font-weight: 500; }
+.rc-desc { font-size: 10px; color: var(--text2); letter-spacing: 0.5px; line-height: 1.6; }
+.rc-format { display: flex; gap: 5px; margin-top: 12px; flex-wrap: wrap; }
+.fmt { font-size: 8px; letter-spacing: 1.5px; padding: 2px 7px; border: 1px solid var(--border); color: var(--text3); border-radius: 2px; }
+
+/* ── SETTINGS ── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.settings-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 4px; padding: 22px;
+}
+.sc-title { font-size: 11px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.sc-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.03); gap: 12px;
+}
+.sc-row:last-child { border: none; }
+.sc-info { flex: 1; }
+.sc-label { font-size: 11px; color: var(--text); }
+.sc-desc { font-size: 9px; color: var(--text3); margin-top: 2px; letter-spacing: 0.5px; }
+.toggle-admin {
+  width: 36px; height: 20px; border-radius: 10px; background: var(--border);
+  cursor: pointer; position: relative; transition: background 0.3s; flex-shrink: 0;
+}
+.toggle-admin.on { background: var(--green); }
+.toggle-admin::after {
+  content: ''; position: absolute;
+  width: 14px; height: 14px; background: white; border-radius: 50%;
+  top: 3px; left: 3px; transition: transform 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+.toggle-admin.on::after { transform: translateX(16px); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px) {
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:800px) {
+  .sidebar { width: 56px; }
+  .s-brand, .s-role, .admin-name, .admin-badge, .nav-item span:not(.nav-icon), .nav-badge, .nav-group, .sidebar-footer { display: none; }
+  .sidebar-admin { justify-content: center; padding: 12px; }
+  .nav-item { padding: 12px; justify-content: center; }
+  .sidebar-logo { justify-content: center; padding: 16px 0; }
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="s-hex"><span>C</span></div>
+    <div>
+      <div class="s-brand">CODEX</div>
+      <div class="s-role">Admin Panel</div>
+    </div>
+  </div>
+
+  <div class="sidebar-admin">
+    <div class="admin-avatar">SA</div>
+    <div>
+      <div class="admin-name">Super Admin</div>
+      <div class="admin-badge">● Acceso total</div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-group">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard',this)">
+      <span class="nav-icon">⊞</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="goTo('activity',this)">
+      <span class="nav-icon">◎</span><span>Actividad</span>
+      <span class="nav-badge">12</span>
+    </div>
+
+    <div class="nav-group">Gestión</div>
+    <div class="nav-item" onclick="goTo('users',this)">
+      <span class="nav-icon">◉</span><span>Usuarios</span>
+      <span class="nav-badge gold">4.2k</span>
+    </div>
+    <div class="nav-item" onclick="goTo('books',this)">
+      <span class="nav-icon">📚</span><span>Libros</span>
+    </div>
+    <div class="nav-item" onclick="goTo('payments',this)">
+      <span class="nav-icon">◈</span><span>Pagos</span>
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="goTo('copyright',this)">
+      <span class="nav-icon">©</span><span>Derechos</span>
+    </div>
+
+    <div class="nav-group">Análisis</div>
+    <div class="nav-item" onclick="goTo('reports',this)">
+      <span class="nav-icon">▣</span><span>Reportes</span>
+    </div>
+
+    <div class="nav-group">Sistema</div>
+    <div class="nav-item" onclick="goTo('settings',this)">
+      <span class="nav-icon">⚙</span><span>Configuración</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="s-status">
+      <div class="s-dot"></div>
+      <span>Sistema operativo</span>
+    </div>
+    <div>v1.0 · Build 2026.04</div>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <span>CODEX</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-current" id="breadcrumb">Dashboard</span>
+      </div>
+      <div class="topbar-search">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Buscar usuario, libro, pago..." id="globalSearch" oninput="globalFilter(this.value)">
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="tb-btn" onclick="exportData()">↓ Exportar CSV</button>
+      <div class="alert-dot" title="3 alertas pendientes">🔔</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="section active" id="sec-dashboard">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Panel Principal</div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-desc">Resumen ejecutivo de CODEX en tiempo real.</div>
+        </div>
+        <div class="head-actions">
+          <select class="filter-select" onchange="showToast('Período actualizado','gold')">
+            <option>Últimos 30 días</option>
+            <option>Últimos 7 días</option>
+            <option>Este año</option>
+            <option>Todo el tiempo</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi gold">
+          <div class="kpi-icon">◉</div>
+          <div class="kpi-label">Usuarios Totales</div>
+          <div class="kpi-value">4,218</div>
+          <div class="kpi-delta up">↑ +12.4% vs mes anterior</div>
+        </div>
+        <div class="kpi cyan">
+          <div class="kpi-icon">📚</div>
+          <div class="kpi-label">Libros Publicados</div>
+          <div class="kpi-value">18,342</div>
+          <div class="kpi-delta up">↑ +8.7% este mes</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-icon">◈</div>
+          <div class="kpi-label">Ingresos (MXN)</div>
+          <div class="kpi-value">$284k</div>
+          <div class="kpi-delta up">↑ +23.1% este mes</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-icon">©</div>
+          <div class="kpi-label">Certificados Emitidos</div>
+          <div class="kpi-value">17,891</div>
+          <div class="kpi-delta up">↑ +9.2% este mes</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Libros generados por mes</div>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Distribución de planes</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#161b24" stroke-width="14"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#c9a84c" stroke-width="14"
+                stroke-dasharray="132 88" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#4ecdc4" stroke-width="14"
+                stroke-dasharray="55 165" stroke-dashoffset="-132" transform="rotate(-90 45 45)"/>
+              <circle cx="45" cy="45" r="35" fill="none" stroke="#5b8dee" stroke-width="14"
+                stroke-dasharray="33 187" stroke-dashoffset="-187" transform="rotate(-90 45 45)"/>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-row"><div class="legend-dot" style="background:var(--gold)"></div> Gratuito <span class="legend-val">60%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--cyan)"></div> Pro <span class="legend-val">25%</span></div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--blue)"></div> Editorial <span class="legend-val">15%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sparklines -->
+      <div class="sparklines" style="margin-bottom:20px;">
+        <div class="spark-card">
+          <div class="spark-label">Nuevos usuarios hoy</div>
+          <div class="spark-val">+47</div>
+          <svg class="spark-svg" viewBox="0 0 120 30" preserveAspectRatio="none">
+            <polyline points="0,28 20,22 40,25 60,18 80,14 100,8 120,4" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+            <polyline points="0,30 0,28 20,22 40,25 60,18 80,14 100,8 120,4 120,30" fill="rgba(201,168,76,0.08)"/>
+          </svg>
+        </div>
+        <div class="spark-card">
+          <div class="spark-label">Descargas hoy</div>
+          <div class="spark-val">1,284</div>
+          <svg class="spark-svg" viewBox="0 0 120 30" preserveAspectRatio="none">
+            <polyline points="0,20 20,16 40,22 60,10 80,6 100,12 120,4" fill="none" stroke="#4ecdc4" stroke-width="1.5"/>
+            <polyline points="0,30 0,20 20,16 40,22 60,10 80,6 100,12 120,4 120,30" fill="rgba(78,205,196,0.08)"/>
+          </svg>
+        </div>
+        <div class="spark-card">
+          <div class="spark-label">Ingresos hoy</div>
+          <div class="spark-val">$9,340</div>
+          <svg class="spark-svg" viewBox="0 0 120 30" preserveAspectRatio="none">
+            <polyline points="0,24 20,20 40,18 60,22 80,10 100,6 120,9" fill="none" stroke="#52c07a" stroke-width="1.5"/>
+            <polyline points="0,30 0,24 20,20 40,18 60,22 80,10 100,6 120,9 120,30" fill="rgba(82,192,122,0.08)"/>
+          </svg>
+        </div>
+        <div class="spark-card">
+          <div class="spark-label">Reportes abiertos</div>
+          <div class="spark-val">3</div>
+          <svg class="spark-svg" viewBox="0 0 120 30" preserveAspectRatio="none">
+            <polyline points="0,10 20,14 40,8 60,18 80,12 100,20 120,16" fill="none" stroke="#e05252" stroke-width="1.5"/>
+            <polyline points="0,30 0,10 20,14 40,8 60,18 80,12 100,20 120,16 120,30" fill="rgba(224,82,82,0.08)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="table-wrap">
+        <div class="table-head">
+          <span class="table-title">Actividad Reciente</span>
+          <button class="act view" onclick="goTo('activity',document.querySelector('[onclick*=activity]'))">Ver todo</button>
+        </div>
+        <div class="activity-feed" id="dashFeed"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ ACTIVITY ══════════ -->
+    <div class="section hidden" id="sec-activity">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Log del Sistema</div>
+          <div class="page-title">Actividad</div>
+          <div class="page-desc">Registro completo de eventos y acciones en la plataforma.</div>
+        </div>
+        <div class="head-actions">
+          <select class="filter-select"><option>Todos los eventos</option><option>Usuarios</option><option>Libros</option><option>Pagos</option><option>Sistema</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="activity-feed" id="fullFeed"></div>
+        <div class="pagination">
+          <span>Mostrando 1–20 de 1,284 eventos</span>
+          <div class="page-btns">
+            <button class="pg-btn">←</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ USERS ══════════ -->
+    <div class="section hidden" id="sec-users">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Gestión</div>
+          <div class="page-title">Usuarios</div>
+          <div class="page-desc">Administra los 4,218 autores registrados en CODEX.</div>
+        </div>
+        <div class="head-actions">
+          <button class="tb-btn primary" onclick="openModal('addUser')">+ Nuevo usuario</button>
+        </div>
+      </div>
+
+      <!-- KPIs mini -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+        <div class="kpi gold" style="padding:14px 16px;">
+          <div class="kpi-label">Total</div>
+          <div class="kpi-value" style="font-size:22px;">4,218</div>
+        </div>
+        <div class="kpi green" style="padding:14px 16px;">
+          <div class="kpi-label">Activos</div>
+          <div class="kpi-value" style="font-size:22px;">3,941</div>
+        </div>
+        <div class="kpi amber" style="padding:14px 16px;">
+          <div class="kpi-label">Suspendidos</div>
+          <div class="kpi-value" style="font-size:22px;">214</div>
+        </div>
+        <div class="kpi red" style="padding:14px 16px;">
+          <div class="kpi-label">Baneados</div>
+          <div class="kpi-value" style="font-size:22px;">63</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head">
+          <span class="table-title">Lista de Usuarios</span>
+          <div class="table-tools">
+            <input class="search-mini" type="text" placeholder="Buscar usuario..." oninput="filterTable('usersTable',this.value)">
+            <select class="filter-select" onchange="filterByStatus('usersTable',this.value)">
+              <option value="">Todos</option>
+              <option value="active">Activos</option>
+              <option value="suspended">Suspendidos</option>
+              <option value="banned">Baneados</option>
+            </select>
+            <select class="filter-select">
+              <option>Todos los planes</option>
+              <option>Gratuito</option>
+              <option>Pro</option>
+              <option>Editorial</option>
+            </select>
+          </div>
+        </div>
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>Usuario</th><th>Email</th><th>Plan</th>
+              <th>Libros</th><th>Registro</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span id="usersPagInfo">Mostrando 1–10 de 4,218 usuarios</span>
+          <div class="page-btns">
+            <button class="pg-btn">←</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ BOOKS ══════════ -->
+    <div class="section hidden" id="sec-books">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Gestión</div>
+          <div class="page-title">Libros</div>
+          <div class="page-desc">Supervisa todas las obras publicadas y en proceso.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-head">
+          <span class="table-title">Catálogo de Libros</span>
+          <div class="table-tools">
+            <input class="search-mini" type="text" placeholder="Buscar título..." oninput="filterTable('booksTable',this.value)">
+            <select class="filter-select" onchange="filterByStatus('booksTable',this.value)">
+              <option value="">Todos</option>
+              <option value="published">Publicados</option>
+              <option value="draft">Borradores</option>
+              <option value="processing">Procesando</option>
+            </select>
+          </div>
+        </div>
+        <table id="booksTable">
+          <thead>
+            <tr>
+              <th>Título</th><th>Autor</th><th>Género</th>
+              <th>Formato</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="booksBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span>Mostrando 1–10 de 18,342 libros</span>
+          <div class="page-btns">
+            <button class="pg-btn">←</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ PAYMENTS ══════════ -->
+    <div class="section hidden" id="sec-payments">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Finanzas</div>
+          <div class="page-title">Pagos</div>
+          <div class="page-desc">Control de transacciones, suscripciones y reembolsos.</div>
+        </div>
+        <div class="head-actions">
+          <button class="tb-btn" onclick="exportData()">↓ Exportar</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+        <div class="kpi green" style="padding:14px 16px;">
+          <div class="kpi-label">Ingresos mes</div>
+          <div class="kpi-value" style="font-size:20px;">$284k</div>
+          <div class="kpi-delta up" style="font-size:9px;">↑ +23.1%</div>
+        </div>
+        <div class="kpi cyan" style="padding:14px 16px;">
+          <div class="kpi-label">Suscripciones activas</div>
+          <div class="kpi-value" style="font-size:20px;">1,847</div>
+          <div class="kpi-delta up" style="font-size:9px;">↑ +4.2%</div>
+        </div>
+        <div class="kpi red" style="padding:14px 16px;">
+          <div class="kpi-label">Reembolsos</div>
+          <div class="kpi-value" style="font-size:20px;">$3,210</div>
+          <div class="kpi-delta down" style="font-size:9px;">↓ 12 este mes</div>
+        </div>
+        <div class="kpi amber" style="padding:14px 16px;">
+          <div class="kpi-label">Pendientes</div>
+          <div class="kpi-value" style="font-size:20px;">3</div>
+          <div class="kpi-delta flat" style="font-size:9px;">— Requiere acción</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head">
+          <span class="table-title">Transacciones</span>
+          <div class="table-tools">
+            <input class="search-mini" type="text" placeholder="ID, usuario, monto..." oninput="filterTable('paymentsTable',this.value)">
+            <select class="filter-select" onchange="filterByStatus('paymentsTable',this.value)">
+              <option value="">Todos</option>
+              <option value="paid">Pagados</option>
+              <option value="pending">Pendientes</option>
+              <option value="refunded">Reembolsados</option>
+            </select>
+          </div>
+        </div>
+        <table id="paymentsTable">
+          <thead>
+            <tr>
+              <th>ID Transacción</th><th>Usuario</th><th>Plan</th>
+              <th>Monto</th><th>Método</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="paymentsBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span>Mostrando 1–10 de 8,421 transacciones</span>
+          <div class="page-btns">
+            <button class="pg-btn">←</button>
+            <button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button>
+            <button class="pg-btn">3</button>
+            <button class="pg-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ COPYRIGHT ══════════ -->
+    <div class="section hidden" id="sec-copyright">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Registro</div>
+          <div class="page-title">Derechos de Autor</div>
+          <div class="page-desc">Gestión del registro de certificados y disputas de propiedad.</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <!-- Pending review alert -->
+        <div id="pendingCertsAlert" style="background:rgba(224,154,58,0.08);border:1px solid rgba(224,154,58,0.25);border-radius:3px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">
+          <span style="font-size:16px;">⚠</span>
+          <div style="flex:1;">
+            <div style="font-size:12px;color:var(--amber);font-weight:500;margin-bottom:2px;">Certificados pendientes de revisión manual</div>
+            <div style="font-size:10px;color:var(--text2);letter-spacing:0.5px;">Estos libros mostraron posibles coincidencias durante la verificación automática y requieren aprobación.</div>
+          </div>
+          <button class="act" style="border-color:var(--amber);color:var(--amber);white-space:nowrap;" onclick="filterByStatus('copyrightsTable','pending_review')">Ver pendientes</button>
+          <button class="act" onclick="document.getElementById('pendingCertsAlert').style.display='none'">×</button>
+        </div>
+        <div class="table-head">
+          <span class="table-title">Certificados Emitidos</span>
+          <div class="table-tools">
+            <input class="search-mini" type="text" placeholder="Registro, autor, título..." oninput="filterTable('copyrightsTable',this.value)">
+            <select class="filter-select" onchange="filterByStatus('copyrightsTable',this.value)">
+              <option value="">Todos</option>
+              <option value="active">Activos</option>
+              <option value="pending_review">Pendientes ⚠</option>
+              <option value="revoked">Revocados</option>
+            </select>
+          </div>
+        </div>
+        <table id="copyrightsTable">
+          <thead>
+            <tr><th>Registro CODEX</th><th>Obra</th><th>Autor</th><th>Licencia</th><th>SHA-256</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="copyrightBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span>Mostrando 1–10 de 17,891 certificados</span>
+          <div class="page-btns">
+            <button class="pg-btn">←</button><button class="pg-btn active">1</button>
+            <button class="pg-btn">2</button><button class="pg-btn">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ REPORTS ══════════ -->
+    <div class="section hidden" id="sec-reports">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Análisis</div>
+          <div class="page-title">Reportes</div>
+          <div class="page-desc">Genera y exporta reportes detallados de la plataforma.</div>
+        </div>
+      </div>
+      <div class="report-grid">
+        <div class="report-card" onclick="generateReport('usuarios')">
+          <div class="rc-icon">◉</div>
+          <div class="rc-name">Reporte de Usuarios</div>
+          <div class="rc-desc">Registro completo de usuarios, planes, actividad y estado de cuenta.</div>
+          <div class="rc-format"><span class="fmt">CSV</span><span class="fmt">XLSX</span><span class="fmt">PDF</span></div>
+        </div>
+        <div class="report-card" onclick="generateReport('libros')">
+          <div class="rc-icon">📚</div>
+          <div class="rc-name">Catálogo de Libros</div>
+          <div class="rc-desc">Todos los libros publicados con metadatos, géneros y estadísticas de descarga.</div>
+          <div class="rc-format"><span class="fmt">CSV</span><span class="fmt">XLSX</span></div>
+        </div>
+        <div class="report-card" onclick="generateReport('ingresos')">
+          <div class="rc-icon">◈</div>
+          <div class="rc-name">Reporte Financiero</div>
+          <div class="rc-desc">Ingresos por plan, transacciones, reembolsos y proyecciones.</div>
+          <div class="rc-format"><span class="fmt">CSV</span><span class="fmt">PDF</span></div>
+        </div>
+        <div class="report-card" onclick="generateReport('derechos')">
+          <div class="rc-icon">©</div>
+          <div class="rc-name">Registro de Derechos</div>
+          <div class="rc-desc">Certificados emitidos, hashes, licencias y disputas registradas.</div>
+          <div class="rc-format"><span class="fmt">CSV</span><span class="fmt">PDF</span></div>
+        </div>
+        <div class="report-card" onclick="generateReport('actividad')">
+          <div class="rc-icon">◎</div>
+          <div class="rc-name">Log de Actividad</div>
+          <div class="rc-desc">Eventos del sistema, acciones de moderación y auditoría completa.</div>
+          <div class="rc-format"><span class="fmt">CSV</span><span class="fmt">TXT</span></div>
+        </div>
+        <div class="report-card" onclick="generateReport('retención')">
+          <div class="rc-icon">▣</div>
+          <div class="rc-name">Retención y Churn</div>
+          <div class="rc-desc">Análisis de retención de usuarios y tasa de cancelación por cohorte.</div>
+          <div class="rc-format"><span class="fmt">XLSX</span><span class="fmt">PDF</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SETTINGS ══════════ -->
+    <div class="section hidden" id="sec-settings">
+      <div class="page-head">
+        <div>
+          <div class="page-eyebrow">Sistema</div>
+          <div class="page-title">Configuración</div>
+          <div class="page-desc">Parámetros globales de la plataforma CODEX.</div>
+        </div>
+        <div class="head-actions">
+          <button class="tb-btn primary" onclick="showToast('Configuración guardada','success')">Guardar cambios</button>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="sc-title">Plataforma</div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Modo mantenimiento</div><div class="sc-desc">Bloquea acceso público temporalmente</div></div><div class="toggle-admin" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Registro abierto</div><div class="sc-desc">Permitir nuevos registros</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Verificación de email</div><div class="sc-desc">Requerir confirmación al registrarse</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">2FA obligatorio para admins</div><div class="sc-desc">Seguridad adicional en panel admin</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="settings-card">
+          <div class="sc-title">IA y Generación</div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">IA habilitada</div><div class="sc-desc">Permitir mejoras con Claude AI</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Límite tokens/usuario</div><div class="sc-desc">Max tokens IA por día en plan gratuito</div></div><div><input type="number" value="5000" style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:5px 8px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;width:90px;outline:none;"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Marca de agua por defecto</div><div class="sc-desc">Aplicar en todos los PDFs generados</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Certificados automáticos</div><div class="sc-desc">Generar al publicar cualquier libro</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="settings-card">
+          <div class="sc-title">Límites del Plan Gratuito</div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Libros máximos</div></div><input type="number" value="3" style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:5px 8px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;width:70px;outline:none;"></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Almacenamiento (GB)</div></div><input type="number" value="1" style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:5px 8px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;width:70px;outline:none;"></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Exportaciones PDF/mes</div></div><input type="number" value="5" style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:5px 8px;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;width:70px;outline:none;"></div>
+        </div>
+        <div class="settings-card">
+          <div class="sc-title">Notificaciones Admin</div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Alertas de nuevos registros</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Alertas de pagos fallidos</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Reportes semanales automáticos</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="sc-row"><div class="sc-info"><div class="sc-label">Alertas de abuso/fraude</div></div><div class="toggle-admin on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Edit User -->
+<div class="modal-bg" id="modal-editUser">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('editUser')">×</div>
+    <div class="modal-top">
+      <div class="modal-icon" style="background:var(--gold-dim);color:var(--gold);">◉</div>
+      <div><div class="modal-title">Editar Usuario</div><div class="modal-sub" id="editUserSub">Modificar datos de la cuenta</div></div>
+    </div>
+    <div class="modal-form">
+      <div class="mf-row">
+        <div class="mf-group"><div class="mf-label">Nombre</div><input class="mf-input" id="eu-name" type="text"></div>
+        <div class="mf-group"><div class="mf-label">Email</div><input class="mf-input" id="eu-email" type="email"></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf-group"><div class="mf-label">Plan</div>
+          <select class="mf-select" id="eu-plan">
+            <option>Gratuito</option><option>Pro</option><option>Editorial</option>
+          </select>
+        </div>
+        <div class="mf-group"><div class="mf-label">Estado</div>
+          <select class="mf-select" id="eu-status">
+            <option>Activo</option><option>Suspendido</option><option>Baneado</option>
+          </select>
+        </div>
+      </div>
+      <div class="mf-group full"><div class="mf-label">Nota interna</div><input class="mf-input" type="text" placeholder="Comentario visible solo para admins"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="m-btn cancel" onclick="closeModal('editUser')">Cancelar</button>
+      <button class="m-btn confirm" onclick="saveUser()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User -->
+<div class="modal-bg" id="modal-addUser">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('addUser')">×</div>
+    <div class="modal-top">
+      <div class="modal-icon" style="background:var(--green-dim);color:var(--green);">＋</div>
+      <div><div class="modal-title">Nuevo Usuario</div><div class="modal-sub">Crear cuenta manualmente</div></div>
+    </div>
+    <div class="modal-form">
+      <div class="mf-row">
+        <div class="mf-group"><div class="mf-label">Nombre completo</div><input class="mf-input" type="text" placeholder="Nombre Apellido"></div>
+        <div class="mf-group"><div class="mf-label">Email</div><input class="mf-input" type="email" placeholder="correo@ejemplo.com"></div>
+      </div>
+      <div class="mf-row">
+        <div class="mf-group"><div class="mf-label">Plan inicial</div>
+          <select class="mf-select"><option>Gratuito</option><option>Pro</option><option>Editorial</option></select>
+        </div>
+        <div class="mf-group"><div class="mf-label">País</div><input class="mf-input" type="text" placeholder="México"></div>
+      </div>
+      <div class="mf-group full"><div class="mf-label">Contraseña temporal</div><input class="mf-input" type="text" placeholder="Se enviará por email si se deja vacío"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="m-btn cancel" onclick="closeModal('addUser')">Cancelar</button>
+      <button class="m-btn confirm" onclick="closeModal('addUser');showToast('Usuario creado exitosamente','success')">Crear usuario</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Ban/Delete -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-close" onclick="closeModal('confirm')">×</div>
+    <div class="modal-top">
+      <div class="modal-icon" id="confirmIcon" style="background:var(--red-dim);color:var(--red);">⚠</div>
+      <div><div class="modal-title" id="confirmTitle">¿Confirmar acción?</div><div class="modal-sub" id="confirmSub">Esta acción no se puede deshacer.</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:8px;" id="confirmBody"></div>
+    <div class="modal-actions">
+      <button class="m-btn cancel" onclick="closeModal('confirm')">Cancelar</button>
+      <button class="m-btn danger" id="confirmBtn" onclick="executeConfirm()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Refund Modal -->
+<div class="modal-bg" id="modal-refund">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-close" onclick="closeModal('refund')">×</div>
+    <div class="modal-top">
+      <div class="modal-icon" style="background:var(--amber-dim);color:var(--amber);">◈</div>
+      <div><div class="modal-title">Emitir Reembolso</div><div class="modal-sub" id="refundSub">Transacción seleccionada</div></div>
+    </div>
+    <div class="modal-form">
+      <div class="mf-group"><div class="mf-label">Monto a reembolsar</div><input class="mf-input" id="refund-amount" type="number" placeholder="0.00"></div>
+      <div class="mf-group"><div class="mf-label">Motivo</div>
+        <select class="mf-select"><option>Solicitud del cliente</option><option>Error de cobro</option><option>Servicio no prestado</option><option>Fraude verificado</option><option>Otro</option></select>
+      </div>
+      <div class="mf-group"><div class="mf-label">Notas internas</div><input class="mf-input" type="text" placeholder="Opcional..."></div>
+    </div>
+    <div class="modal-actions">
+      <button class="m-btn cancel" onclick="closeModal('refund')">Cancelar</button>
+      <button class="m-btn" style="background:var(--amber);color:#080a0f;font-weight:700;" onclick="closeModal('refund');showToast('Reembolso procesado exitosamente','success')">Procesar reembolso</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───
+const COLORS = ['#c9a84c','#4ecdc4','#e05252','#52c07a','#5b8dee','#e09a3a','#a07080','#70a0c0'];
+const PLANS = ['Gratuito','Gratuito','Gratuito','Pro','Pro','Editorial'];
+const STATUSES_U = ['active','active','active','active','suspended','banned'];
+const STATUSES_B = ['published','published','draft','processing'];
+const STATUSES_P = ['paid','paid','paid','pending','refunded'];
+const GENRES = ['Novela','Poesía','Ensayo','Cuento','Manual','Biografía','Ilustrado'];
+const FORMATS = ['A4','Carta','A5','Bolsillo'];
+const METHODS = ['Tarjeta','PayPal','OXXO','Transferencia'];
+const LICENSES = ['Todos los derechos ©','CC BY','CC BY-NC','CC BY-SA','Dominio público'];
+
+const firstNames = ['Carlos','Ana','Miguel','Laura','Jorge','Sofía','Andrés','Valentina','Rodrigo','Camila','Luis','Daniela','Fernando','Isabella','Marco'];
+const lastNames = ['Mendoza','García','López','Hernández','Martínez','González','Rodríguez','Pérez','Sánchez','Torres','Ramírez','Flores'];
+const bookTitles = ['El Umbral de las Estrellas','Crónicas del Viento','La Última Orilla','Ecos de Piedra','El Jardín Invisible','Vértigo y Ceniza','La Sombra del Tiempo','Memoria de Agua','El Último Destello','Entre Mundos','Silencio y Tormenta','La Voz del Abismo','Noches Interminables','El Mapa de los Sueños'];
+const countries = ['México','Argentina','Colombia','España','Chile','Perú','Venezuela'];
+
+function rnd(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function rndInt(a,b) { return Math.floor(Math.random()*(b-a+1))+a; }
+function rndDate() {
+  const d = new Date(2025, rndInt(0,11), rndInt(1,28));
+  return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+}
+function rndHash() { return Array.from({length:16},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('')+'…'; }
+function rndReg() { return 'CDX-2026-'+Math.random().toString(36).substring(2,8).toUpperCase(); }
+function rndAmount() { return '$'+(rndInt(90,2900)).toLocaleString()+' MXN'; }
+function rndTxId() { return 'TXN-'+Math.random().toString(36).substring(2,10).toUpperCase(); }
+
+function genUsers(n) {
+  return Array.from({length:n},(_,i)=>{
+    const fn = rnd(firstNames), ln = rnd(lastNames);
+    return {
+      id: i+1, name: fn+' '+ln, email: fn.toLowerCase()+'.'+ln.toLowerCase()+'@email.com',
+      plan: rnd(PLANS), books: rndInt(0,24), date: rndDate(),
+      status: rnd(STATUSES_U), country: rnd(countries), color: rnd(COLORS)
+    };
+  });
+}
+
+function genBooks(n) {
+  return Array.from({length:n},(_,i)=>({
+    id: i+1, title: rnd(bookTitles),
+    author: rnd(firstNames)+' '+rnd(lastNames),
+    genre: rnd(GENRES), format: rnd(FORMATS),
+    date: rndDate(), status: rnd(STATUSES_B)
+  }));
+}
+
+function genPayments(n) {
+  return Array.from({length:n},(_,i)=>({
+    id: i+1, txid: rndTxId(),
+    user: rnd(firstNames)+' '+rnd(lastNames),
+    plan: rnd(['Pro','Editorial','Pro','Pro']),
+    amount: rndAmount(), method: rnd(METHODS),
+    date: rndDate(), status: rnd(STATUSES_P)
+  }));
+}
+
+function genCopyright(n) {
+  const statuses = ['active','active','active','active','pending_review'];
+  return Array.from({length:n},(_,i)=>({
+    reg: rndReg(), title: rnd(bookTitles),
+    author: rnd(firstNames)+' '+rnd(lastNames),
+    license: rnd(LICENSES), hash: rndHash(), date: rndDate(),
+    status: rnd(statuses)
+  }));
+}
+
+const users = genUsers(40);
+const books = genBooks(40);
+const payments = genPayments(30);
+const copyrights = genCopyright(20);
+
+let pendingAction = null;
+
+// ─── RENDER USERS ───
+function renderUsers(data) {
+  const tbody = document.getElementById('usersBody');
+  tbody.innerHTML = data.slice(0,10).map(u => {
+    const initials = u.name.split(' ').map(w=>w[0]).join('').substring(0,2);
+    return `<tr>
+      <td class="primary"><div class="user-cell"><div class="u-avatar" style="background:${u.color}20;color:${u.color}">${initials}</div>${u.name}</div></td>
+      <td>${u.email}</td>
+      <td><span class="badge ${u.plan.toLowerCase()}">${u.plan}</span></td>
+      <td>${u.books}</td>
+      <td>${u.date}</td>
+      <td><span class="badge ${u.status}">${{active:'Activo',suspended:'Suspendido',banned:'Baneado'}[u.status]}</span></td>
+      <td><div class="action-row">
+        <button class="act view" onclick="openModal('editUser','${u.name}','${u.email}','${u.plan}','${u.status}')">Ver</button>
+        <button class="act edit" onclick="openModal('editUser','${u.name}','${u.email}','${u.plan}','${u.status}')">Editar</button>
+        <button class="act suspend" onclick="showConfirm('suspend','${u.name}')">Suspender</button>
+        <button class="act ban" onclick="showConfirm('ban','${u.name}')">Banear</button>
+        <button class="act delete" onclick="showConfirm('delete','${u.name}')">Eliminar</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── RENDER BOOKS ───
+function renderBooks(data) {
+  const tbody = document.getElementById('booksBody');
+  tbody.innerHTML = data.slice(0,10).map(b => `<tr>
+    <td class="primary">${b.title}</td>
+    <td>${b.author}</td>
+    <td>${b.genre}</td>
+    <td>${b.format}</td>
+    <td>${b.date}</td>
+    <td><span class="badge ${b.status}">${{published:'Publicado',draft:'Borrador',processing:'Procesando'}[b.status]}</span></td>
+    <td><div class="action-row">
+      <button class="act view">Ver</button>
+      <button class="act edit">Editar</button>
+      <button class="act delete" onclick="showConfirm('deleteBook','${b.title}')">Eliminar</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ─── RENDER PAYMENTS ───
+function renderPayments(data) {
+  const tbody = document.getElementById('paymentsBody');
+  tbody.innerHTML = data.slice(0,10).map(p => `<tr>
+    <td class="primary" style="font-size:10px;">${p.txid}</td>
+    <td>${p.user}</td>
+    <td><span class="badge ${p.plan.toLowerCase()}">${p.plan}</span></td>
+    <td style="color:var(--green);">${p.amount}</td>
+    <td>${p.method}</td>
+    <td>${p.date}</td>
+    <td><span class="badge ${p.status}">${{paid:'Pagado',pending:'Pendiente',refunded:'Reembolsado'}[p.status]}</span></td>
+    <td><div class="action-row">
+      <button class="act view">Ver</button>
+      <button class="act refund" onclick="openModal('refund','${p.txid}','${p.amount}')">Reembolsar</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ─── RENDER COPYRIGHT ───
+function renderCopyright(data) {
+  const tbody = document.getElementById('copyrightBody');
+  tbody.innerHTML = data.slice(0,10).map(c => {
+    const isPending = c.status === 'pending_review';
+    const statusBadge = isPending
+      ? '<span class="badge pending_review">⚠ En revisión</span>'
+      : '<span class="badge active">Activo</span>';
+    const approveBtn = isPending
+      ? `<button class="act restore" onclick="approveCert('${c.reg}')">✓ Aprobar</button>`
+      : '';
+    return `<tr>
+      <td class="primary" style="font-size:10px;color:${isPending?'var(--amber)':'var(--gold)'};">${c.reg}</td>
+      <td>${c.title}</td>
+      <td>${c.author}</td>
+      <td style="font-size:10px;">${c.license}</td>
+      <td style="font-size:9px;color:var(--text3);font-family:'DM Mono',monospace;">${c.hash}</td>
+      <td>${c.date}</td>
+      <td>${statusBadge}</td>
+      <td><div class="action-row">
+        <button class="act view">Ver</button>
+        ${approveBtn}
+        <button class="act delete" onclick="showConfirm('revoke','${c.reg}')">Revocar</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── ACTIVITY FEED ───
+const feedItems = [
+  {icon:'◉',color:'var(--gold)',bg:'var(--gold-dim)',text:'<strong>Carlos Mendoza</strong> publicó "El Umbral de las Estrellas"',time:'Hace 2 min'},
+  {icon:'◈',color:'var(--green)',bg:'var(--green-dim)',text:'Pago de <strong>$990 MXN</strong> recibido de Ana García (Pro)',time:'Hace 5 min'},
+  {icon:'©',color:'var(--cyan)',bg:'var(--cyan-dim)',text:'Certificado <strong>CDX-2026-A8F2C1</strong> emitido',time:'Hace 11 min'},
+  {icon:'⚠',color:'var(--red)',bg:'var(--red-dim)',text:'<strong>jorge.lopez@mail.com</strong> reportado por contenido duplicado',time:'Hace 18 min'},
+  {icon:'◉',color:'var(--blue)',bg:'var(--blue-dim)',text:'<strong>Sofía Torres</strong> se registró en la plataforma',time:'Hace 24 min'},
+  {icon:'↺',color:'var(--amber)',bg:'var(--amber-dim)',text:'Reembolso de <strong>$490 MXN</strong> procesado para Luis Ramos',time:'Hace 31 min'},
+  {icon:'📚',color:'var(--cyan)',bg:'var(--cyan-dim)',text:'<strong>Manual de Diseño</strong> completó generación de PDF',time:'Hace 45 min'},
+  {icon:'◉',color:'var(--gold)',bg:'var(--gold-dim)',text:'<strong>Valentina Cruz</strong> actualizó su perfil de autor',time:'Hace 1h'},
+  {icon:'⚙',color:'var(--text2)',bg:'rgba(255,255,255,0.05)',text:'Sistema realizó respaldo automático de base de datos',time:'Hace 2h'},
+  {icon:'◈',color:'var(--amber)',bg:'var(--amber-dim)',text:'Pago pendiente de <strong>$1,990 MXN</strong> de Rodrigo Pérez',time:'Hace 3h'},
+  {icon:'©',color:'var(--cyan)',bg:'var(--cyan-dim)',text:'Disputas de derechos cerradas: <strong>2 casos resueltos</strong>',time:'Hace 4h'},
+  {icon:'◉',color:'var(--red)',bg:'var(--red-dim)',text:'Cuenta de <strong>user_2847</strong> suspendida por admin',time:'Hace 5h'},
+];
+
+function renderFeed(containerId, count) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = feedItems.slice(0,count).map(f=>`
+    <div class="feed-item">
+      <div class="feed-icon" style="background:${f.bg};color:${f.color};">${f.icon}</div>
+      <div class="feed-text">
+        <div class="feed-main">${f.text}</div>
+        <div class="feed-time">${f.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── BAR CHART ───
+function renderBarChart() {
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const vals = [820,940,1100,980,1340,1580,1420,1760,2100,1890,2340,2680];
+  const max = Math.max(...vals);
+  const el = document.getElementById('barChart');
+  el.innerHTML = months.map((m,i)=>{
+    const h = Math.round((vals[i]/max)*90);
+    const isLast = i===11;
+    return `<div class="bar-col">
+      <div class="bar-val" style="font-size:8px;color:var(--text3);">${vals[i]>999?(vals[i]/1000).toFixed(1)+'k':vals[i]}</div>
+      <div class="bar" style="height:${h}px;background:${isLast?'var(--gold)':'rgba(201,168,76,0.25)'};" title="${vals[i]} libros"></div>
+      <div class="bar-label">${m}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── NAVIGATION ───
+function goTo(name, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('breadcrumb').textContent = el.querySelector('span:not(.nav-icon):not(.nav-badge)')?.textContent || name;
+}
+
+// ─── FILTER ───
+function filterTable(tableId, query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(row=>{
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function filterByStatus(tableId, status) {
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(row=>{
+    if (!status) { row.style.display=''; return; }
+    row.style.display = row.textContent.toLowerCase().includes(status) ? '' : 'none';
+  });
+}
+
+function globalFilter(q) {
+  if (!q) return;
+  const ql = q.toLowerCase();
+  ['usersTable','booksTable','paymentsTable'].forEach(id=>{
+    document.querySelectorAll(`#${id} tbody tr`).forEach(r=>{
+      r.style.display = r.textContent.toLowerCase().includes(ql)?'':'none';
+    });
+  });
+}
+
+// ─── MODALS ───
+function openModal(type, ...args) {
+  if (type==='editUser') {
+    document.getElementById('eu-name').value = args[0]||'';
+    document.getElementById('eu-email').value = args[1]||'';
+    document.getElementById('eu-plan').value = args[2]||'Gratuito';
+    document.getElementById('eu-status').value = {active:'Activo',suspended:'Suspendido',banned:'Baneado'}[args[3]]||'Activo';
+    document.getElementById('editUserSub').textContent = 'Editando: '+args[0];
+  }
+  if (type==='refund') {
+    document.getElementById('refundSub').textContent = 'Transacción: '+args[0]+' · '+args[1];
+    document.getElementById('refund-amount').value = (args[1]||'').replace(/[^0-9]/g,'');
+  }
+  document.getElementById('modal-'+type).classList.add('open');
+}
+
+function closeModal(type) { document.getElementById('modal-'+type).classList.remove('open'); }
+
+function showConfirm(action, target) {
+  const configs = {
+    suspend: { title:'¿Suspender usuario?', sub:'El usuario perderá acceso temporalmente.', body:`Se suspenderá la cuenta de <strong style="color:var(--text)">${target}</strong>. Podrás reactivarla en cualquier momento.`, btn:'Suspender', style:'background:var(--amber);color:#080a0f;' },
+    ban:     { title:'¿Banear usuario?',     sub:'Esta acción bloqueará la cuenta permanentemente.', body:`Se bloqueará permanentemente la cuenta de <strong style="color:var(--text)">${target}</strong>. El usuario no podrá acceder ni crear nueva cuenta con el mismo email.`, btn:'Banear', style:'' },
+    delete:  { title:'¿Eliminar usuario?',   sub:'Esta acción es irreversible.', body:`Se eliminarán todos los datos de <strong style="color:var(--text)">${target}</strong>, incluyendo libros, certificados y pagos asociados. Esta acción NO puede deshacerse.`, btn:'Eliminar definitivamente', style:'' },
+    deleteBook: { title:'¿Eliminar libro?',  sub:'El libro y su certificado serán eliminados.', body:`Se eliminará permanentemente <strong style="color:var(--text)">${target}</strong> junto con su certificado de derechos. El autor recibirá una notificación.`, btn:'Eliminar libro', style:'' },
+    revoke:  { title:'¿Revocar certificado?', sub:'El registro de derechos será cancelado.', body:`Se revocará el certificado <strong style="color:var(--text)">${target}</strong>. Esta acción queda registrada en el log del sistema.`, btn:'Revocar', style:'background:var(--amber);color:#080a0f;' },
+  };
+  const cfg = configs[action];
+  if (!cfg) return;
+  document.getElementById('confirmTitle').textContent = cfg.title;
+  document.getElementById('confirmSub').textContent = cfg.sub;
+  document.getElementById('confirmBody').innerHTML = cfg.body;
+  document.getElementById('confirmBtn').textContent = cfg.btn;
+  document.getElementById('confirmBtn').style.cssText = cfg.style || 'background:var(--red);color:white;';
+  pendingAction = action;
+  openModal('confirm');
+}
+
+function executeConfirm() {
+  closeModal('confirm');
+  const msgs = {
+    suspend:'Usuario suspendido correctamente', ban:'Usuario baneado',
+    delete:'Usuario eliminado permanentemente', deleteBook:'Libro eliminado',
+    revoke:'Certificado revocado'
+  };
+  showToast(msgs[pendingAction]||'Acción ejecutada', pendingAction==='delete'||pendingAction==='ban'?'error':'gold');
+  pendingAction = null;
+}
+
+function saveUser() {
+  closeModal('editUser');
+  showToast('Usuario actualizado correctamente','success');
+}
+
+// ─── REPORTS ───
+function generateReport(type) {
+  showToast('Generando reporte: '+type+'…','gold');
+  setTimeout(()=>showToast('Reporte listo para descarga ↓','success'), 1800);
+}
+
+// ─── EXPORT ───
+function exportData() {
+  showToast('Exportando datos a CSV…','gold');
+  setTimeout(()=>{
+    const csv = 'ID,Nombre,Email,Plan,Libros,Estado\n' +
+      users.slice(0,10).map(u=>`${u.id},"${u.name}","${u.email}","${u.plan}",${u.books},"${u.status}"`).join('\n');
+    const blob = new Blob([csv],{type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'codex-export.csv'; a.click();
+    showToast('CSV descargado','success');
+  },800);
+}
+
+// ─── APPROVE CERT ───
+function approveCert(regCode) {
+  showToast(`Certificado ${regCode} aprobado ✓`, 'success');
+  // In production: POST /admin/copyright/:id/approve
+  renderCopyright(copyrights);
+}
+
+// ─── TOAST ───
+function showToast(msg, type='gold') {
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t = document.createElement('div');
+  t.className = `toast ${type==='error'?'error':type==='success'?'success':''}`;
+  t.innerHTML = `<span style="color:${type==='error'?'var(--red)':type==='success'?'var(--green)':'var(--gold)'}">●</span> ${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// ─── INIT ───
+renderUsers(users);
+renderBooks(books);
+renderPayments(payments);
+renderCopyright(copyrights);
+renderFeed('dashFeed', 6);
+renderFeed('fullFeed', 12);
+renderBarChart();
+</script>
+</body>
+</html>

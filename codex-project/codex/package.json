@@ -1,0 +1,22 @@
+{
+  "name": "codex-editorial",
+  "version": "1.0.0",
+  "description": "Plataforma editorial con IA, derechos de autor y generación de PDF profesional",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev":       "node --watch server.js",
+    "start":     "node server.js",
+    "db:schema": "echo 'Sube db/schema.sql al SQL Editor de Supabase'",
+    "db:seeds":  "echo 'Sube db/seeds.sql al SQL Editor de Supabase'"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "cors":    "^2.8.5",
+    "dotenv":  "^16.4.1",
+    "express": "^4.18.2",
+    "helmet":  "^7.1.0"
+  },
+  "engines": { "node": ">=18.0.0" },
+  "license": "UNLICENSED"
+}
